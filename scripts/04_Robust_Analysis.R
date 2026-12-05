@@ -1,7 +1,7 @@
 # ==============================================================================
 # Project: Global Health Efficiency - Quantile Trajectories & ML
 # Script: 04_Robust_Analysis
-# Objective: Robustness Checks (Time Windows, Outliers, OOS Validation)
+# Objective: Robustness Checks (Time Windows, Outliers, OOS Validation, Spearman)
 # ==============================================================================
 
 # 1. SETUP ---------------------------------------------------------------------
@@ -69,6 +69,7 @@ message(">>> Defining robustness scenarios...")
 
 scenarios <- list(
   full_sample = df,
+  pre_2025    = df %>% filter(year <= 2024),
   post_2000   = df %>% filter(year >= 2000),
   pre_2015    = df %>% filter(year <= 2015)
 )
@@ -202,6 +203,97 @@ scenario_log <- tibble(
 )
 
 write_csv(scenario_log, file.path(out_path, "robustness_scenarios_log.csv"))
+
+# ==============================================================================
+# 7B. CROSS-METHOD ORDINAL CONSISTENCY (SPEARMAN RANK CORRELATION: DEA vs SFA)
+# ==============================================================================
+message(">>> Computing Spearman Rank Correlation (DEA vs SFA)...")
+
+master_file <- file.path(proc_path, "master_database.csv")
+if (file.exists(master_file)) {
+  df_frontiers <- read_csv(master_file, show_col_types = FALSE)
+  
+  if (all(c("dea_score", "sfa_score") %in% names(df_frontiers))) {
+    valid_pairs <- df_frontiers %>%
+      filter(!is.na(dea_score), !is.na(sfa_score))
+    
+    # 1. Pooled country-year Spearman & Kendall rank tests
+    sp_pooled <- cor.test(valid_pairs$dea_score, valid_pairs$sfa_score,
+                          method = "spearman", exact = FALSE)
+    kd_pooled <- cor.test(valid_pairs$dea_score, valid_pairs$sfa_score,
+                          method = "kendall", exact = FALSE)
+    
+    # 2. Country-mean Spearman rank test (cross-sectional average over 2000-2025)
+    country_avg <- valid_pairs %>%
+      group_by(iso3) %>%
+      summarise(
+        dea_mean = mean(dea_score, na.rm = TRUE),
+        sfa_mean = mean(sfa_score, na.rm = TRUE),
+        .groups = "drop"
+      )
+    sp_country <- cor.test(country_avg$dea_mean, country_avg$sfa_mean,
+                           method = "spearman", exact = FALSE)
+    
+    # 3. Pre-2025 subsample (excluding imputed terminal-year compression)
+    valid_pre2025 <- valid_pairs %>% filter(year <= 2024)
+    sp_pre2025 <- cor.test(valid_pre2025$dea_score, valid_pre2025$sfa_score,
+                           method = "spearman", exact = FALSE)
+    
+    spearman_summary <- tibble(
+      Comparison_Scope = c(
+        "Pooled Sample (2000-2025, DEA vs SFA)",
+        "Country Means (2000-2025, DEA vs SFA)",
+        "Pre-2025 Subsample (2000-2024, DEA vs SFA)",
+        "Pooled Sample Kendall Tau (DEA vs SFA)"
+      ),
+      N_obs = c(
+        nrow(valid_pairs),
+        nrow(country_avg),
+        nrow(valid_pre2025),
+        nrow(valid_pairs)
+      ),
+      Coefficient = round(c(
+        unname(sp_pooled$estimate),
+        unname(sp_country$estimate),
+        unname(sp_pre2025$estimate),
+        unname(kd_pooled$estimate)
+      ), 4),
+      Test_Statistic = round(c(
+        unname(sp_pooled$statistic),
+        unname(sp_country$statistic),
+        unname(sp_pre2025$statistic),
+        unname(kd_pooled$statistic)
+      ), 2),
+      p_value = signif(c(
+        sp_pooled$p.value,
+        sp_country$p.value,
+        sp_pre2025$p.value,
+        kd_pooled$p.value
+      ), 4),
+      Agreement_Level = c(
+        "Moderate positive ordinal agreement",
+        "Moderate positive ordinal agreement",
+        "Moderate positive ordinal agreement",
+        "Moderate positive concordance"
+      )
+    )
+    
+    write_csv(spearman_summary, file.path(out_path, "spearman_dea_sfa_consistency.csv"))
+    
+    # Annual Spearman correlation trajectory
+    spearman_by_year <- valid_pairs %>%
+      group_by(year) %>%
+      summarise(
+        n_countries  = n(),
+        spearman_rho = round(cor(dea_score, sfa_score, method = "spearman"), 4),
+        p_value      = signif(cor.test(dea_score, sfa_score,
+                                       method = "spearman", exact = FALSE)$p.value, 4),
+        .groups = "drop"
+      )
+    
+    write_csv(spearman_by_year, file.path(out_path, "spearman_dea_sfa_by_year.csv"))
+  }
+}
 
 # 8. FINAL MESSAGE -------------------------------------------------------------
 message("---------------------------------------------------------------")

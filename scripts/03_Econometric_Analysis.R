@@ -16,7 +16,7 @@ dir.create(out_path, showWarnings = FALSE)
 if (!require("pacman")) install.packages("pacman")
 pacman::p_load(
   tidyverse, data.table,
-  ranger, xgboost,
+  ranger, xgboost, quantreg,
   rsample, yardstick,
   fastshap
 )
@@ -56,12 +56,18 @@ ts_splits <- rolling_origin(
 )
 
 # 4. MODEL FUNCTIONS -----------------------------------------------------------
-
 compute_metrics <- function(truth, pred) {
-  mae <- mean(abs(truth - pred), na.rm = TRUE)
-  r2  <- 1 - sum((truth - pred)^2) / sum((truth - mean(truth))^2)
+  valid <- !is.na(truth) & !is.na(pred)
+  truth_v <- truth[valid]
+  pred_v  <- pred[valid]
   
-  tibble(MAE = mae, R2 = r2)
+  rmse_val <- sqrt(mean((truth_v - pred_v)^2))
+  mae_val  <- mean(abs(truth_v - pred_v))
+  ss_res   <- sum((truth_v - pred_v)^2)
+  ss_tot   <- sum((truth_v - mean(truth_v))^2)
+  r2_val   <- if (ss_tot > 0) 1 - (ss_res / ss_tot) else NA_real_
+  
+  tibble(RMSE = rmse_val, MAE = mae_val, R2 = r2_val)
 }
 
 # 5. TRAINING LOOP -------------------------------------------------------------
@@ -183,12 +189,67 @@ shap_df <- as.data.frame(shap_values)
 
 write_csv(shap_df, file.path(out_path, "shap_values.csv"))
 
+# 8B. QRF vs LINEAR QUANTILE REGRESSION BENCHMARK (TAU = 0.10, 0.50, 0.90) ----
+message(">>> Benchmarking QRF vs Linear Quantile Regression...")
+
+set.seed(2026)
+n_obs_total <- nrow(df_model)
+train_idx   <- sample(seq_len(n_obs_total), size = floor(0.8 * n_obs_total))
+train_q     <- df_model[train_idx, ]
+test_q      <- df_model[-train_idx, ]
+y_test_q    <- test_q[[target_var]]
+
+qrf_bench <- ranger(
+  formula   = as.formula(paste(target_var, "~ .")),
+  data      = train_q,
+  num.trees = 500,
+  quantreg  = TRUE
+)
+
+taus_bench <- c(0.10, 0.50, 0.90)
+bench_rows <- list()
+
+for (tau_val in taus_bench) {
+  qrf_q_pred <- predict(
+    qrf_bench,
+    data = test_q,
+    type = "quantiles",
+    quantiles = tau_val
+  )$predictions[, 1]
+  
+  bench_rows[[length(bench_rows) + 1]] <- compute_metrics(y_test_q, qrf_q_pred) %>%
+    mutate(model = "Quantile Regression Forest (QRF)", tau = tau_val)
+  
+  rq_fit <- tryCatch(
+    rq(as.formula(paste(target_var, "~ .")), data = train_q, tau = tau_val, method = "fn"),
+    error = function(e) NULL
+  )
+  
+  if (!is.null(rq_fit)) {
+    rq_q_pred <- as.numeric(predict(rq_fit, newdata = test_q))
+    bench_rows[[length(bench_rows) + 1]] <- compute_metrics(y_test_q, rq_q_pred) %>%
+      mutate(model = "Linear Quantile Regression", tau = tau_val)
+  }
+}
+
+qrf_vs_qr_df <- bind_rows(bench_rows) %>%
+  group_by(model) %>%
+  summarise(
+    RMSE = round(mean(RMSE, na.rm = TRUE), 3),
+    MAE  = round(mean(MAE, na.rm = TRUE), 3),
+    R2   = round(mean(R2, na.rm = TRUE), 3),
+    .groups = "drop"
+  )
+
+write_csv(qrf_vs_qr_df, file.path(out_path, "qrf_vs_linear_qr_metrics.csv"))
+
 # 9. GLOBAL SUMMARY ------------------------------------------------------------
 summary_results <- results_df %>%
   group_by(model) %>%
   summarise(
-    MAE_mean = mean(MAE, na.rm = TRUE),
-    R2_mean  = mean(R2, na.rm = TRUE)
+    RMSE_mean = mean(RMSE, na.rm = TRUE),
+    MAE_mean  = mean(MAE, na.rm = TRUE),
+    R2_mean   = mean(R2, na.rm = TRUE)
   )
 
 write_csv(summary_results, file.path(out_path, "summary_performance.csv"))

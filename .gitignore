@@ -1,16 +1,23 @@
-# Fichiers temporaires et de session
-.quarto/
-.RData
-.Rhistory
-*.Rproj.user
-
 # Dossiers de résultats et données volumineuses
 outputs/
 Others/
 data/
 
-# Scripts privés (RG Data & Finance)
+# Scripts locaux / orchestrateurs privés
 scripts/01_setup_and_data_acquisition.R
+scripts/03_Econometric_Analysis.R
+scripts/04_Robust_Analysis.R
 scripts/07_Run_Pipeline.R
 scripts/Master Orchestrator_rm.R
 scripts/Master Orchestrator.R
+Master Orchestrator_rm.R
+Master Orchestrator.R
+
+# Fichiers temporaires et système R / Windows
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+*.DS_Store
+Thumbs.db
+.quarto/
