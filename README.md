@@ -16,4 +16,4 @@ All stochastic procedures (including `missForest` imputation, bootstrap resampli
 
 ## Data Availability & Replication
 
-Raw micro/repository extracts and large local output artifacts are excluded via `.gitignore` to respect source terms and repository size limits. Harmonized replication inputs, diagnostic tables, and full replication archives are documented for release alongside the manuscript (and archived with a permanent DOI on Zenodo when published).
+Raw micro/repository extracts and large local output artifacts are excluded via `.gitignore` to respect source terms and repository size limits. Harmonized replication inputs, diagnostic tables, and full replication archives are documented for release alongside the manuscript (archived on Zenodo: https://doi.org/10.5281/zenodo.24878098).
