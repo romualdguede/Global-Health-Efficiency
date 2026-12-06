@@ -155,8 +155,10 @@ for (sc_name in names(scenarios)) {
   # ================= LINEAR QR ========================
   for (tau in taus) {
     rq_metrics <- tryCatch({
+      rq_preds <- setdiff(names(train), c(target_var, "dea_raw", "sfa_score"))
+      rq_formula <- as.formula(paste(target_var, "~", paste(rq_preds, collapse = " + ")))
       rq_model <- rq(
-        formula = as.formula(paste(target_var, "~ .")),
+        formula = rq_formula,
         data = train,
         tau = tau,
         method = "fn"
@@ -270,12 +272,16 @@ if (file.exists(master_file)) {
         sp_pre2025$p.value,
         kd_pooled$p.value
       ), 4),
-      Agreement_Level = c(
-        "Moderate positive ordinal agreement",
-        "Moderate positive ordinal agreement",
-        "Moderate positive ordinal agreement",
-        "Moderate positive concordance"
-      )
+      Agreement_Level = {
+        coefs <- c(unname(sp_pooled$estimate), unname(sp_country$estimate), unname(sp_pre2025$estimate), unname(kd_pooled$estimate))
+        kinds <- c("ordinal agreement", "ordinal agreement", "ordinal agreement", "concordance")
+        mapply(function(r, k) {
+          mag <- abs(r)
+          strength <- if (mag >= 0.7) "Strong" else if (mag >= 0.4) "Moderate" else if (mag >= 0.2) "Weak" else "Negligible"
+          dir <- if (r > 0.05) "positive" else if (r < -0.05) "negative" else "near-zero"
+          paste(strength, dir, k)
+        }, coefs, kinds)
+      }
     )
     
     write_csv(spearman_summary, file.path(out_path, "spearman_dea_sfa_consistency.csv"))

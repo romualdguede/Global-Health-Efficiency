@@ -50,7 +50,9 @@ target_var <- if ("dea_score" %in% names(df)) {
 
 df_model <- df %>%
   select(-iso3, -year, -any_of(c("region", "income", "country"))) %>%
-  filter(!is.na(.data[[target_var]]))
+  filter(!is.na(.data[[target_var]])) %>%
+  mutate(across(where(is.numeric), ~ifelse(is.nan(.x), NA_real_, .x))) %>%
+  select(all_of(target_var), where(~is.numeric(.x) && any(!is.na(.x)) && stats::sd(.x, na.rm = TRUE) > 0))
 
 # 3. TIME SERIES CROSS VALIDATION ----------------------------------------------
 message(">>> Creating TimeSeries splits...")
@@ -100,7 +102,8 @@ for (i in seq_along(ts_splits$splits)) {
     formula = as.formula(paste(target_var, "~ .")),
     data = train_data,
     num.trees = 300,
-    importance = "impurity"
+    importance = "impurity",
+    num.threads = 1,
   )
   
   rf_pred <- predict(rf_model, data = test_data)$predictions
@@ -149,7 +152,8 @@ rf_final <- ranger(
   formula = as.formula(paste(target_var, "~ .")),
   data = df_model,
   num.trees = 500,
-  importance = "impurity"
+  importance = "impurity",
+    num.threads = 1,
 )
 
 rf_importance <- as.data.frame(rf_final$variable.importance) %>%
@@ -199,7 +203,8 @@ qrf_bench <- ranger(
   formula   = as.formula(paste(target_var, "~ .")),
   data      = train_q,
   num.trees = 500,
-  quantreg  = TRUE
+  quantreg = TRUE,
+  num.threads = 1,
 )
 
 taus_bench <- c(0.10, 0.50, 0.90)

@@ -64,7 +64,7 @@ df_who_clean <- df_who_clean %>% rename(any_of(rename_list))
 df_wdi_clean <- df_wdi %>%
   mutate(iso3 = countrycode(iso3c, origin = "iso3c", destination = "iso3c")) %>%
   filter(!is.na(iso3)) %>%
-  select(iso3, year, gdp_pc, edu_exp, water_acc, urban_pop)
+  select(any_of(c("iso3", "year", "gdp_pc", "edu_exp", "water_acc", "urban_pop")))
 
 # Merge on complete balanced country-year grid (2000-2025) so missingness is explicit
 all_countries <- sort(unique(c(df_wdi_clean$iso3, df_who_clean$iso3)))

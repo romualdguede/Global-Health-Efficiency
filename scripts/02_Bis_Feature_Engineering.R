@@ -111,7 +111,7 @@ df_features <- df_clean %>%
     )
   ) %>%
   ungroup() %>%
-  filter(!is.na(gdp_pc_lag1))
+  { if ("gdp_pc_lag1" %in% names(.) && any(!is.na(.$gdp_pc_lag1))) dplyr::filter(., !is.na(gdp_pc_lag1)) else . }
 
 # 5. NORMALIZATION PREP FOR MACHINE LEARNING -----------------------------------
 message(">>> Phase: ML Pre-processing (Normalization & Transformation)...")
