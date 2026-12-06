@@ -1,23 +1,13 @@
 # ==============================================================================
 # Project: Global Health Efficiency - Quantile Trajectories & ML
-# Script: 05_Evidence_and_Visualization_of_Results
+# Script: 05_Evidence_and_Visualization_of_Results.R
 # Objective: Visualization, Structural Breaks & Evidence Synthesis
 # ==============================================================================
 
-# 1. SETUP ---------------------------------------------------------------------
+# 1. SETUP & PORTABLE PATHS ----------------------------------------------------
 set.seed(2026)
 
-base_path <- "C:/Documents/Global Health Efficiency"
-proc_path <- file.path(base_path, "data/processed")
-out_path  <- file.path(base_path, "outputs")
-fig_path  <- file.path(base_path, "outputs/figures")
-
-dir.create(fig_path, recursive = TRUE, showWarnings = FALSE)
-
-# Gestion robuste des packages
 if (!require("pacman")) install.packages("pacman")
-
-# Installation explicite des dépendances rnaturalearth pour éviter les prompts interactifs
 if (!require("rnaturalearthdata")) install.packages("rnaturalearthdata")
 if (!require("rnaturalearthhires")) {
   install.packages("rnaturalearthhires", repos = "https://ropensci.r-universe.dev")
@@ -28,16 +18,35 @@ pacman::p_load(
   ggplot2, sf, rnaturalearth, rnaturalearthdata,
   cluster, factoextra,
   corrplot, strucchange,
-  boot
+  boot, here
 )
 
+get_project_root <- function() {
+  root_try <- tryCatch(here::here(), error = function(e) NULL)
+  if (!is.null(root_try) && dir.exists(file.path(root_try, "scripts"))) {
+    return(normalizePath(root_try, winslash = "/", mustWork = FALSE))
+  }
+  wd <- normalizePath(getwd(), winslash = "/", mustWork = FALSE)
+  if (dir.exists(file.path(wd, "scripts"))) return(wd)
+  if (basename(wd) == "scripts" && dir.exists(dirname(wd))) {
+    return(normalizePath(dirname(wd), winslash = "/", mustWork = FALSE))
+  }
+  return(wd)
+}
+
+base_path <- get_project_root()
+proc_path <- file.path(base_path, "data/processed")
+out_path  <- file.path(base_path, "outputs")
+fig_path  <- file.path(base_path, "outputs/figures")
+
+dir.create(fig_path, recursive = TRUE, showWarnings = FALSE)
+
 # 2. LOAD DATA -----------------------------------------------------------------
-# Vérification de l'existence du fichier avant chargement
 if (!file.exists(file.path(proc_path, "ml_feature_matrix.csv"))) {
   stop("Le fichier ml_feature_matrix.csv est introuvable dans : ", proc_path)
 }
 
-df <- read_csv(file.path(proc_path, "ml_feature_matrix.csv")) %>%
+df <- read_csv(file.path(proc_path, "ml_feature_matrix.csv"), show_col_types = FALSE) %>%
   arrange(iso3, year)
 
 target_var <- if ("dea_score" %in% names(df)) {
@@ -48,9 +57,7 @@ target_var <- if ("dea_score" %in% names(df)) {
   "life_exp"
 }
 
-# ==============================================================================
-# 3. GLOBAL EFFICIENCY MAP (FIXED SAFE VERSION)
-# ==============================================================================
+# 3. GLOBAL EFFICIENCY MAP -----------------------------------------------------
 message(">>> Creating global map...")
 
 world <- ne_countries(scale = "medium", returnclass = "sf")
@@ -65,15 +72,12 @@ map_data <- world %>%
 p_map <- ggplot(map_data) +
   geom_sf(aes(fill = efficiency)) +
   scale_fill_viridis_c(na.value = "grey80", option = "C") +
-  labs(title = paste("Global Mean Efficiency:", target_var),
-       fill = "Score") +
+  labs(title = paste("Global Mean Efficiency:", target_var), fill = "Score") +
   theme_minimal()
 
 ggsave(file.path(fig_path, "global_efficiency_map.png"), p_map, width = 10, height = 6)
 
-# ==============================================================================
-# 4. TEMPORAL TRAJECTORY
-# ==============================================================================
+# 4. TEMPORAL TRAJECTORY -------------------------------------------------------
 message(">>> Creating trajectory plot...")
 
 df_ts <- df %>%
@@ -81,16 +85,14 @@ df_ts <- df %>%
   summarise(mean_eff = mean(.data[[target_var]], na.rm = TRUE))
 
 p_traj <- ggplot(df_ts, aes(year, mean_eff)) +
-  geom_line(color = "steelblue", size = 1) +
+  geom_line(color = "steelblue", linewidth = 1) +
   geom_smooth(method = "loess", se = TRUE, fill = "lightblue", alpha = 0.3) +
   labs(title = "Temporal Trajectory of Efficiency", y = "Mean Efficiency") +
   theme_minimal()
 
 ggsave(file.path(fig_path, "temporal_trajectory.png"), p_traj)
 
-# ==============================================================================
-# 5. BOXPLOT
-# ==============================================================================
+# 5. BOXPLOT -------------------------------------------------------------------
 message(">>> Creating boxplot...")
 
 p_box <- ggplot(df, aes(x = factor(year), y = .data[[target_var]])) +
@@ -101,9 +103,7 @@ p_box <- ggplot(df, aes(x = factor(year), y = .data[[target_var]])) +
 
 ggsave(file.path(fig_path, "efficiency_boxplot.png"), p_box)
 
-# ==============================================================================
-# 6. CLUSTERING (SAFE)
-# ==============================================================================
+# 6. CLUSTERING ----------------------------------------------------------------
 message(">>> Running clustering...")
 
 df_cluster <- df %>%
@@ -118,9 +118,7 @@ if (nrow(df_cluster) > 10) {
   ggsave(file.path(fig_path, "clusters.png"), p_cluster)
 }
 
-# ==============================================================================
-# 7. CORRELATION HEATMAP
-# ==============================================================================
+# 7. CORRELATION HEATMAP -------------------------------------------------------
 message(">>> Correlation heatmap...")
 
 corr_mat <- cor(df_cluster, use = "complete.obs")
@@ -129,30 +127,17 @@ png(file.path(fig_path, "correlation_heatmap.png"), width = 800, height = 800)
 corrplot(corr_mat, method = "color", tl.cex = 0.8, addCoef.col = "black", number.cex = 0.6)
 dev.off()
 
-# ==============================================================================
-# 8. STRUCTURAL BREAK ANALYSIS (ROBUST)
-# ==============================================================================
+# 8. STRUCTURAL BREAK ANALYSIS -------------------------------------------------
 message(">>> Structural break analysis...")
 
-# Utilisation explicite de mean_eff au lieu de y
 break_point_idx <- floor(nrow(df_ts) / 2)
-break_year <- df_ts$year[break_point_idx]
-
-# Correction ici : on utilise mean_eff
 chow_model <- lm(mean_eff ~ year, data = df_ts)
-
-# Pour sctest, on s'assure que le point est un entier valide
 chow_test <- sctest(chow_model, type = "Chow", point = break_point_idx)
 
-# Bai-Perron
 bp_model <- breakpoints(mean_eff ~ year, data = df_ts)
+write_csv(as.data.frame(bp_model$breakpoints), file.path(out_path, "breakpoints.csv"))
 
-write_csv(as.data.frame(bp_model$breakpoints),
-          file.path(out_path, "breakpoints.csv"))
-
-# ==============================================================================
-# 9. BOOTSTRAP CI
-# ==============================================================================
+# 9. BOOTSTRAP CI --------------------------------------------------------------
 message(">>> Bootstrap confidence intervals...")
 
 boot_fn <- function(data, indices) {
@@ -163,12 +148,9 @@ boot_fn <- function(data, indices) {
 boot_res <- boot(df, statistic = boot_fn, R = 200)
 boot_ci <- boot.ci(boot_res, type = "perc")
 
-capture.output(print(boot_ci),
-               file = file.path(out_path, "bootstrap_ci.txt"))
+capture.output(print(boot_ci), file = file.path(out_path, "bootstrap_ci.txt"))
 
-# ==============================================================================
-# 10. QUANTILE TREATMENT EFFECTS (SIMPLIFIED)
-# ==============================================================================
+# 10. QUANTILE TREATMENT EFFECTS -----------------------------------------------
 message(">>> Quantile treatment effects...")
 
 df_q <- df %>%
@@ -176,18 +158,14 @@ df_q <- df %>%
 
 qte <- df_q %>%
   group_by(group) %>%
-  summarise(mean_eff = mean(.data[[target_var]], na.rm = TRUE),
-            n = n())
+  summarise(mean_eff = mean(.data[[target_var]], na.rm = TRUE), n = n())
 
 write_csv(qte, file.path(out_path, "quantile_treatment_effects.csv"))
 
-# ==============================================================================
-# 11. CLUSTER ROBUSTNESS
-# ==============================================================================
+# 11. CLUSTER ROBUSTNESS -------------------------------------------------------
 message(">>> Cluster robustness...")
 
 cluster_sizes <- tibble()
-
 for (k in 2:6) {
   km <- kmeans(scale(df_cluster), centers = k, nstart = 20)
   cluster_sizes <- bind_rows(
@@ -198,15 +176,12 @@ for (k in 2:6) {
 
 write_csv(cluster_sizes, file.path(out_path, "cluster_robustness.csv"))
 
-# ==============================================================================
-# 12. SHAP STABILITY (SAFE LOAD)
-# ==============================================================================
+# 12. SHAP STABILITY -----------------------------------------------------------
 message(">>> SHAP stability check...")
 
 shap_file <- file.path(out_path, "shap_values.csv")
-
 if (file.exists(shap_file)) {
-  shap <- read_csv(shap_file)
+  shap <- read_csv(shap_file, show_col_types = FALSE)
   shap_var <- apply(shap, 2, var, na.rm = TRUE)
   
   shap_stability <- tibble(
@@ -217,9 +192,7 @@ if (file.exists(shap_file)) {
   write_csv(shap_stability, file.path(out_path, "shap_stability.csv"))
 }
 
-# ==============================================================================
-# 13. DASHBOARD DATA
-# ==============================================================================
+# 13. DASHBOARD DATA -----------------------------------------------------------
 message(">>> Building dashboard dataset...")
 
 dashboard_data <- df %>%
@@ -232,11 +205,7 @@ dashboard_data <- df %>%
 write_csv(dashboard_data, file.path(out_path, "dashboard_data.csv"))
 write_csv(df_ts, file.path(out_path, "time_series_efficiency.csv"))
 
-# ==============================================================================
-# FINAL MESSAGE
-# ==============================================================================
 message("---------------------------------------------------------------")
 message(">>> SUCCESS: Evidence & Visualization Complete")
 message(">>> Figures saved in /outputs/figures/")
-message(">>> Ready for dashboard + manuscript figures")
 message("---------------------------------------------------------------")

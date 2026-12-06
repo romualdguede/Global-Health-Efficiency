@@ -1,18 +1,30 @@
 # ==============================================================================
 # Project: Global Health Efficiency - Quantile Trajectories & ML
-# Script: 02_Bis_Feature_Engineering
+# Script: 02_Bis_Feature_Engineering.R
 # Objective: Derived variables, Lags (Endogeneity) & ML Normalization
-# Path: C:/Documents/Global Health Efficiency/scripts
 # ==============================================================================
 
-# 1. SETUP & LOADING -----------------------------------------------------------
+# 1. SETUP & PORTABLE LOADING --------------------------------------------------
 set.seed(2026)
 
-base_path <- "C:/Documents/Global Health Efficiency"
-proc_path <- file.path(base_path, "data/processed")
-
 if (!require("pacman")) install.packages("pacman")
-pacman::p_load(tidyverse, recipes, zoo, rlang, countrycode)
+pacman::p_load(tidyverse, recipes, zoo, rlang, countrycode, here)
+
+get_project_root <- function() {
+  root_try <- tryCatch(here::here(), error = function(e) NULL)
+  if (!is.null(root_try) && dir.exists(file.path(root_try, "scripts"))) {
+    return(normalizePath(root_try, winslash = "/", mustWork = FALSE))
+  }
+  wd <- normalizePath(getwd(), winslash = "/", mustWork = FALSE)
+  if (dir.exists(file.path(wd, "scripts"))) return(wd)
+  if (basename(wd) == "scripts" && dir.exists(dirname(wd))) {
+    return(normalizePath(dirname(wd), winslash = "/", mustWork = FALSE))
+  }
+  return(wd)
+}
+
+base_path <- get_project_root()
+proc_path <- file.path(base_path, "data/processed")
 
 master_file <- file.path(proc_path, "master_database.csv")
 
@@ -20,7 +32,7 @@ if (!file.exists(master_file)) {
   stop("CRITICAL ERROR: master_database.csv not found. Please run Script 02 first.")
 }
 
-df_raw_master <- read_csv(master_file)
+df_raw_master <- read_csv(master_file, show_col_types = FALSE)
 
 # 2. IDENTIFIER RESCUE (ISO3) --------------------------------------------------
 message(">>> Phase: Rescuing country identifiers...")
@@ -34,7 +46,7 @@ if (is.na(found_col)) {
   message(">>> Warning: No standard ID name found. Using first column: ", found_col)
 }
 
-df_master <- df_raw_master %>% 
+df_master <- df_raw_master %>%
   rename(iso3 = !!sym(found_col)) %>%
   mutate(
     iso3 = countrycode(
@@ -52,11 +64,9 @@ message(">>> Phase: Harmonizing variable names...")
 
 safe_rename <- function(df, pattern, new_name) {
   cols <- names(df)[str_detect(names(df), regex(pattern, ignore_case = TRUE))]
-  
   if (length(cols) > 0) {
     df <- df %>% rename(!!new_name := all_of(cols[1]))
   }
-  
   return(df)
 }
 
@@ -68,17 +78,14 @@ df_clean <- df_master %>%
   safe_rename("health|ghed|che|expenditure", "health_exp") %>%
   safe_rename("life|whosis", "life_exp")
 
-# ------------------------------------------------------------------------------
 # 3B. ENSURE REQUIRED VARIABLES EXIST ------------------------------------------
 message(">>> Phase: Checking required variables...")
 
 required_vars <- c("year", "gdp_pc", "urban_pop", "water_acc", "health_exp")
-
 missing_vars <- setdiff(required_vars, names(df_clean))
 
 if (length(missing_vars) > 0) {
   message(">>> Warning: Missing variables detected: ", paste(missing_vars, collapse = ", "))
-  
   for (v in missing_vars) {
     df_clean[[v]] <- NA_real_
   }
@@ -91,17 +98,12 @@ df_features <- df_clean %>%
   group_by(iso3) %>%
   arrange(year, .by_group = TRUE) %>%
   mutate(
-    # Interaction variable
     urban_water_idx = if (all(c("urban_pop", "water_acc") %in% names(.))) {
       (urban_pop / 100) * (water_acc / 100)
     } else NA_real_,
-    
-    # Growth rate (safe)
     health_exp_growth = if ("health_exp" %in% names(.)) {
       (health_exp - lag(health_exp)) / lag(health_exp)
     } else NA_real_,
-    
-    # Lags
     across(
       any_of(c("gdp_pc", "health_exp", "dea_score", "sfa_score")),
       list(lag1 = ~lag(., 1)),
@@ -134,5 +136,5 @@ write_csv(df_final_ml, file.path(proc_path, "ml_feature_matrix.csv"))
 message("---------------------------------------------------------------")
 message(">>> SUCCESS: Feature Engineering Complete.")
 message(">>> Generated: ml_feature_matrix.csv in /data/processed/")
-message(">>> Ready for Script 03 (Clustering & Trajectories).")
+message(">>> Ready for Script 03 (Econometric ML Analysis).")
 message("---------------------------------------------------------------")

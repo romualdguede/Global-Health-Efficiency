@@ -1,35 +1,45 @@
 # ==============================================================================
 # Project: Global Health Efficiency - Quantile Trajectories & ML
-# Script: 03_Econometric_Analysis
-# Objective: ML Modeling + Econometric Interpretation (SHAP, Performance)
+# Script: 03_Econometric_Analysis.R
+# Objective: ML Modeling + Econometric Interpretation (SHAP, Performance, QRF vs QR)
 # ==============================================================================
 
-# 1. SETUP ---------------------------------------------------------------------
+# 1. SETUP & PORTABLE PATHS ----------------------------------------------------
 set.seed(2026)
-
-base_path <- "C:/Documents/Global Health Efficiency"
-proc_path <- file.path(base_path, "data/processed")
-out_path  <- file.path(base_path, "outputs")
-
-dir.create(out_path, showWarnings = FALSE)
 
 if (!require("pacman")) install.packages("pacman")
 pacman::p_load(
   tidyverse, data.table,
   ranger, xgboost, quantreg,
   rsample, yardstick,
-  fastshap
+  fastshap, here
 )
+
+get_project_root <- function() {
+  root_try <- tryCatch(here::here(), error = function(e) NULL)
+  if (!is.null(root_try) && dir.exists(file.path(root_try, "scripts"))) {
+    return(normalizePath(root_try, winslash = "/", mustWork = FALSE))
+  }
+  wd <- normalizePath(getwd(), winslash = "/", mustWork = FALSE)
+  if (dir.exists(file.path(wd, "scripts"))) return(wd)
+  if (basename(wd) == "scripts" && dir.exists(dirname(wd))) {
+    return(normalizePath(dirname(wd), winslash = "/", mustWork = FALSE))
+  }
+  return(wd)
+}
+
+base_path <- get_project_root()
+proc_path <- file.path(base_path, "data/processed")
+out_path  <- file.path(base_path, "outputs")
+
+dir.create(out_path, recursive = TRUE, showWarnings = FALSE)
 
 # 2. LOAD DATA -----------------------------------------------------------------
 message(">>> Loading ML feature matrix...")
 
-df <- read_csv(file.path(proc_path, "ml_feature_matrix.csv"))
-
-# Ensure ordering (critical for time series)
+df <- read_csv(file.path(proc_path, "ml_feature_matrix.csv"), show_col_types = FALSE)
 df <- df %>% arrange(iso3, year)
 
-# Identify target
 target_var <- if ("dea_score" %in% names(df)) {
   "dea_score"
 } else if ("sfa_score" %in% names(df)) {
@@ -38,12 +48,9 @@ target_var <- if ("dea_score" %in% names(df)) {
   "life_exp"
 }
 
-# Remove ID columns
 df_model <- df %>%
-  select(-iso3, -year, -any_of(c("region", "income", "country")))
-
-# Remove rows with NA target
-df_model <- df_model %>% filter(!is.na(.data[[target_var]]))
+  select(-iso3, -year, -any_of(c("region", "income", "country"))) %>%
+  filter(!is.na(.data[[target_var]]))
 
 # 3. TIME SERIES CROSS VALIDATION ----------------------------------------------
 message(">>> Creating TimeSeries splits...")
@@ -77,7 +84,6 @@ results <- list()
 residuals_all <- list()
 
 for (i in seq_along(ts_splits$splits)) {
-  
   split <- ts_splits$splits[[i]]
   
   train_data <- analysis(split)
@@ -98,11 +104,8 @@ for (i in seq_along(ts_splits$splits)) {
   )
   
   rf_pred <- predict(rf_model, data = test_data)$predictions
-  
   rf_metrics <- compute_metrics(y_test, rf_pred) %>%
     mutate(model = "RandomForest", split = i)
-  
-  # Residual variance
   rf_resid_var <- var(y_test - rf_pred, na.rm = TRUE)
   
   # ---------------- XGBOOST ----------------
@@ -117,15 +120,11 @@ for (i in seq_along(ts_splits$splits)) {
   )
   
   xgb_pred <- predict(xgb_model, dtest)
-  
   xgb_metrics <- compute_metrics(y_test, xgb_pred) %>%
     mutate(model = "XGBoost", split = i)
-  
   xgb_resid_var <- var(y_test - xgb_pred, na.rm = TRUE)
   
-  # Store results
   results[[i]] <- bind_rows(rf_metrics, xgb_metrics)
-  
   residuals_all[[i]] <- tibble(
     split = i,
     rf_residual_var = rf_resid_var,
@@ -146,7 +145,6 @@ message(">>> Training final models on full dataset...")
 X <- df_model %>% select(-all_of(target_var))
 y <- df_model[[target_var]]
 
-# RF final
 rf_final <- ranger(
   formula = as.formula(paste(target_var, "~ .")),
   data = df_model,
@@ -158,7 +156,6 @@ rf_importance <- as.data.frame(rf_final$variable.importance) %>%
   rownames_to_column("variable") %>%
   rename(importance = 2)
 
-# XGB final
 dtrain_full <- xgb.DMatrix(data = as.matrix(X), label = y)
 
 xgb_final <- xgboost(
@@ -186,7 +183,6 @@ shap_values <- fastshap::explain(
 )
 
 shap_df <- as.data.frame(shap_values)
-
 write_csv(shap_df, file.path(out_path, "shap_values.csv"))
 
 # 8B. QRF vs LINEAR QUANTILE REGRESSION BENCHMARK (TAU = 0.10, 0.50, 0.90) ----
@@ -257,5 +253,4 @@ write_csv(summary_results, file.path(out_path, "summary_performance.csv"))
 message("---------------------------------------------------------------")
 message(">>> SUCCESS: Econometric ML Analysis Complete")
 message(">>> Outputs saved in /outputs/")
-message(">>> Ready for interpretation & paper writing")
 message("---------------------------------------------------------------")

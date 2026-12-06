@@ -1,15 +1,27 @@
 # ==============================================================================
 # Project: Global Health Efficiency
-# Script: 02_Clean_and_Merge
+# Script: 02_Clean_and_Merge.R
 # Objective: Ultra-Robust Cleaning, Imputation Diagnostics, and Efficiency Modeling
-# Path: C:/Documents/Global Health Efficiency/scripts
 # ==============================================================================
 
-# 1. SETUP & PATH LOGIC --------------------------------------------------------
+# 1. SETUP & PORTABLE PATH LOGIC -----------------------------------------------
 if (!require("pacman")) install.packages("pacman")
-pacman::p_load(tidyverse, countrycode, missForest, zoo, Benchmarking, frontier)
+pacman::p_load(tidyverse, countrycode, missForest, zoo, Benchmarking, frontier, here)
 
-base_path <- "C:/Documents/Global Health Efficiency"
+get_project_root <- function() {
+  root_try <- tryCatch(here::here(), error = function(e) NULL)
+  if (!is.null(root_try) && dir.exists(file.path(root_try, "scripts"))) {
+    return(normalizePath(root_try, winslash = "/", mustWork = FALSE))
+  }
+  wd <- normalizePath(getwd(), winslash = "/", mustWork = FALSE)
+  if (dir.exists(file.path(wd, "scripts"))) return(wd)
+  if (basename(wd) == "scripts" && dir.exists(dirname(wd))) {
+    return(normalizePath(dirname(wd), winslash = "/", mustWork = FALSE))
+  }
+  return(wd)
+}
+
+base_path <- get_project_root()
 raw_path  <- file.path(base_path, "data/raw")
 proc_path <- file.path(base_path, "data/processed")
 out_path  <- file.path(base_path, "outputs")
@@ -20,8 +32,8 @@ if (!dir.exists(out_path))  dir.create(out_path, recursive = TRUE)
 # 2. DATA LOADING & ADAPTIVE CLEANING ------------------------------------------
 message(">>> Loading and Harmonizing Data...")
 
-df_wdi <- read_csv(file.path(raw_path, "wb_wdi_raw.csv"))
-df_who <- read_csv(file.path(raw_path, "who_gho_raw.csv"))
+df_wdi <- read_csv(file.path(raw_path, "wb_wdi_raw.csv"), show_col_types = FALSE)
+df_who <- read_csv(file.path(raw_path, "who_gho_raw.csv"), show_col_types = FALSE)
 
 # ROBUST WHO CLEANING:
 # Pick the most 'representative' row for each country-year-indicator
@@ -75,9 +87,9 @@ missing_raw_by_year <- df_merged %>%
     across(
       all_of(analysis_vars),
       list(
-        n_obs        = ~sum(!is.na(.)),
-        n_missing    = ~sum(is.na(.)),
-        pct_imputed  = ~round(mean(is.na(.)) * 100, 2)
+        n_obs       = ~sum(!is.na(.)),
+        n_missing   = ~sum(is.na(.)),
+        pct_imputed = ~round(mean(is.na(.)) * 100, 2)
       ),
       .names = "{.col}__{.fn}"
     ),
@@ -105,9 +117,9 @@ missing_post_interp_by_year <- df_interp %>%
     across(
       all_of(analysis_vars),
       list(
-        n_obs        = ~sum(!is.na(.)),
-        n_missing    = ~sum(is.na(.)),
-        pct_imputed  = ~round(mean(is.na(.)) * 100, 2)
+        n_obs       = ~sum(!is.na(.)),
+        n_missing   = ~sum(is.na(.)),
+        pct_imputed = ~round(mean(is.na(.)) * 100, 2)
       ),
       .names = "{.col}__{.fn}"
     ),
@@ -171,7 +183,6 @@ compute_eff_core <- function(d, rts = "vrs", orientation = "out",
     ))
   }
   
-  # Filter strictly complete cases on frontier variables (crucial for non-imputed run)
   req_cols <- c("life_expectancy", available_inputs)
   d_valid  <- d %>% filter(if_all(all_of(req_cols), ~!is.na(.)))
   
@@ -239,7 +250,7 @@ df_master <- df_final %>%
                                  run_boot = TRUE, n1 = 200, n2 = 1000)) %>%
   ungroup()
 
-# 4B. Non-imputed observed-only scenario (Critique 2 sensitivity check)
+# 4B. Non-imputed observed-only scenario
 message(">>> Re-estimating Frontier on Non-Imputed Observed Data...")
 set.seed(2026)
 df_no_imp <- df_merged %>%
@@ -250,7 +261,6 @@ df_no_imp <- df_merged %>%
 
 write_csv(df_no_imp, file.path(proc_path, "master_database_no_imputation.csv"))
 
-# Compare Imputed vs Non-Imputed convergence metrics across years (focus on 2020-2025)
 summarise_frontier <- function(data_in, label) {
   data_in %>%
     group_by(year) %>%
@@ -300,7 +310,6 @@ for (idx_row in seq_len(nrow(spec_grid))) {
 df_sensitivity <- bind_rows(sensitivity_list)
 write_csv(df_sensitivity, file.path(proc_path, "dea_sensitivity_specs.csv"))
 
-# Annual diagnostics file
 annual_diagnostics <- summarise_frontier(df_master, "Imputed_Full_Panel")
 write_csv(annual_diagnostics, file.path(out_path, "dea_annual_diagnostics.csv"))
 

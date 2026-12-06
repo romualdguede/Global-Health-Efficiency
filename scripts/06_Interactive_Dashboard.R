@@ -1,7 +1,7 @@
 # ==============================================================================
 # Project: Global Health Efficiency
-# Script: 06_Interactive_Dashboard
-# Objective: Shiny App for Results Exploration
+# Script: 06_Interactive_Dashboard.R
+# Objective: Shiny App for Results Exploration & Optional LR Test Summary Export
 # ==============================================================================
 
 library(shiny)
@@ -11,16 +11,50 @@ library(DT)
 library(factoextra)
 library(shinythemes)
 
-# 1. DATA LOADING --------------------------------------------------------------
-# Verified Path: Using spaces as per your successful log
-base_path <- "C:/Documents/Global Health Efficiency"
-csv_path <- file.path(base_path, "data/processed/ml_feature_matrix.csv")
+# 1. DATA LOADING (PORTABLE PATH) ----------------------------------------------
+get_project_root <- function() {
+  if (requireNamespace("here", quietly = TRUE)) {
+    root_try <- tryCatch(here::here(), error = function(e) NULL)
+    if (!is.null(root_try) && dir.exists(file.path(root_try, "scripts"))) {
+      return(normalizePath(root_try, winslash = "/", mustWork = FALSE))
+    }
+  }
+  wd <- normalizePath(getwd(), winslash = "/", mustWork = FALSE)
+  if (dir.exists(file.path(wd, "scripts"))) {
+    return(wd)
+  }
+  if (basename(wd) == "scripts" && dir.exists(dirname(wd))) {
+    return(normalizePath(dirname(wd), winslash = "/", mustWork = FALSE))
+  }
+  return(wd)
+}
+
+base_path <- get_project_root()
+csv_path  <- file.path(base_path, "data/processed/ml_feature_matrix.csv")
+out_path  <- file.path(base_path, "outputs")
 
 if (!file.exists(csv_path)) {
   stop(paste0("Check path: ", csv_path))
 }
 
-df <- read_csv(csv_path)
+df <- read_csv(csv_path, show_col_types = FALSE)
+
+# Export propre de la statistique LR et de la p-value (si sfa_cd et sfa_tl existent)
+if (exists("sfa_cd") && exists("sfa_tl") && !is.null(sfa_cd) && !is.null(sfa_tl)) {
+  lr_out <- tryCatch({
+    lr_raw <- frontier::lrtest(sfa_cd, sfa_tl)
+    tibble(
+      chi2_stat = as.numeric(lr_raw[2, "Chisq"]),
+      df        = as.numeric(lr_raw[2, "Df"]),
+      p_value   = as.numeric(lr_raw[2, "Pr(>Chisq)"])
+    )
+  }, error = function(e) NULL)
+  
+  if (!is.null(lr_out) && exists("out_path")) {
+    dir.create(out_path, recursive = TRUE, showWarnings = FALSE)
+    write_csv(lr_out, file.path(out_path, "sfa_lrtest_summary.csv"))
+  }
+}
 
 # Determine Target Variable
 target_var <- if ("dea_score" %in% names(df)) "dea_score" else "life_exp"
@@ -39,15 +73,15 @@ ui <- fluidPage(
     sidebarPanel(
       helpText("Interactive exploration of efficiency trajectories and ML clusters."),
       
-      selectInput("country", "Select Country (ISO3):", 
+      selectInput("country", "Select Country (ISO3):",
                   choices = sort(unique(df$iso3)), selected = "CAN"),
       
       hr(),
       
-      sliderInput("k_clusters", "K-Means Clusters:", 
+      sliderInput("k_clusters", "K-Means Clusters:",
                   min = 2, max = 6, value = 4),
       
-      actionButton("update", "Run Cluster Analysis", icon = icon("play"), 
+      actionButton("update", "Run Cluster Analysis", icon = icon("play"),
                    class = "btn-success"),
       
       br(), br(),
@@ -56,14 +90,14 @@ ui <- fluidPage(
     
     mainPanel(
       tabsetPanel(
-        tabPanel("Efficiency Trends", 
+        tabPanel("Efficiency Trends",
                  plotlyOutput("time_plot"),
                  plotlyOutput("dist_plot")),
         
-        tabPanel("Cluster Analysis", 
+        tabPanel("Cluster Analysis",
                  plotlyOutput("cluster_plot")),
         
-        tabPanel("Data Explorer", 
+        tabPanel("Data Explorer",
                  DTOutput("raw_data"))
       )
     )
@@ -109,14 +143,14 @@ server <- function(input, output, session) {
     
     isolate({
       # Scale data excluding the year column
-      data_for_km <- df_cluster_clean %>% select(-year)
+      data_for_km <- df_cluster_clean %>% select(-any_of("year"))
       scaled_data <- scale(data_for_km)
       
       set.seed(2026)
       km_res <- kmeans(scaled_data, centers = as.numeric(input$k_clusters), nstart = 25)
       
-      p <- fviz_cluster(km_res, data = scaled_data, 
-                        geom = "point", 
+      p <- fviz_cluster(km_res, data = scaled_data,
+                        geom = "point",
                         ellipse.type = "t", # 95% confidence ellipse
                         palette = "Set2",
                         main = paste("Clustering Results (k =", input$k_clusters, ")")) +

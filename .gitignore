@@ -1,12 +1,13 @@
-# Dossiers de résultats et données volumineuses
-outputs/
-Others/
+# Dossiers de données brutes / intermédiaires et fichiers divers
 data/
+Others/
+
+# Sorties : ignorer tout sauf session_info.txt
+outputs/*
+!outputs/session_info.txt
 
 # Scripts locaux / orchestrateurs privés
 scripts/01_setup_and_data_acquisition.R
-scripts/03_Econometric_Analysis.R
-scripts/04_Robust_Analysis.R
 scripts/07_Run_Pipeline.R
 scripts/Master Orchestrator_rm.R
 scripts/Master Orchestrator.R
