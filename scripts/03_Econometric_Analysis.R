@@ -221,8 +221,10 @@ for (tau_val in taus_bench) {
   bench_rows[[length(bench_rows) + 1]] <- compute_metrics(y_test_q, qrf_q_pred) %>%
     mutate(model = "Quantile Regression Forest (QRF)", tau = tau_val)
   
+  rq_preds_03 <- setdiff(names(train_q), c(target_var, "dea_raw", "sfa_score"))
+  rq_form_03 <- as.formula(paste(target_var, "~", paste(rq_preds_03, collapse = " + ")))
   rq_fit <- tryCatch(
-    rq(as.formula(paste(target_var, "~ .")), data = train_q, tau = tau_val, method = "fn"),
+    rq(rq_form_03, data = train_q, tau = tau_val, method = "fn"),
     error = function(e) NULL
   )
   

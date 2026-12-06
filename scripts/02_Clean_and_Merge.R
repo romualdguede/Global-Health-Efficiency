@@ -202,14 +202,14 @@ compute_eff_core <- function(d, rts = "vrs", orientation = "out",
   y <- as.matrix(d_clean %>% select(life_expectancy))
   
   # Raw DEA score
-  dea_res <- dea(x, y, RTS = rts, ORIENTATION = orientation)
+  dea_res <- Benchmarking::dea(x, y, RTS = rts, ORIENTATION = orientation)
   raw_vec <- as.vector(dea_res$eff)
   
   # Simar-Wilson double-bootstrap bias-corrected score
   bc_vec <- rep(NA_real_, nrow(d_clean))
   if (isTRUE(run_boot)) {
     boot_res <- tryCatch(
-      dea.boot(x, y, N1 = n1, N2 = n2, RTS = rts, ORIENTATION = orientation),
+      Benchmarking::dea.boot(x, y, NREP = n2, RTS = rts, ORIENTATION = orientation),
       error = function(e) NULL
     )
     if (!is.null(boot_res) && !is.null(boot_res$eff.bc)) {
@@ -224,8 +224,8 @@ compute_eff_core <- function(d, rts = "vrs", orientation = "out",
   ))
   
   sfa_score <- tryCatch({
-    sfa_mod <- sfa(sfa_formula, data = d_clean)
-    as.vector(efficiencies(sfa_mod))
+    sfa_mod <- frontier::sfa(sfa_formula, data = d_clean)
+    as.vector(frontier::efficiencies(sfa_mod))
   }, error = function(e) NA_real_)
   
   primary_dea <- if (any(!is.na(bc_vec))) bc_vec else raw_vec

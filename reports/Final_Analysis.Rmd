@@ -3,45 +3,80 @@ title: "Global Health Efficiency: Evidence, Analysis and Policy"
 author: "Romuald Guédé, PhD"
 date: "`r Sys.Date()`"
 output:
-  html_document: {toc: true}
-  pdf_document: {toc: true}
+  html_document:
+    toc: true
+  pdf_document:
+    toc: true
 ---
-# Abstract
-Global health systems exhibit strong non-linear efficiency dynamics with a structural break post-2020.
-# Empirical Evidence
-- Translog frontier strongly supported (LR = 378.92, p < 0.001)
-- DEA convergence toward frontier (Mean ≈ 0.9999)
-- QRF outperforms linear models (R² = 0.912)
-# Comparative Trajectories
-```{r, echo=FALSE}
-knitr::include_graphics('outputs/figures/comparative_trajectories.png')
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+library(readr)
+library(dplyr)
+library(knitr)
+
+proj_root <- if (basename(getwd()) == "reports") normalizePath("..", mustWork = TRUE) else normalizePath(".", mustWork = TRUE)
+out_dir <- file.path(proj_root, "outputs")
+fig_dir <- file.path(out_dir, "figures")
 ```
+
+# Abstract
+
+This report summarizes the empirical and machine-learning evaluation of global health efficiency trajectories across 2000-2025, benchmarked against robustness and non-imputed sensitivity checks. Predictive models such as Quantile Regression Forests (QRF) capture non-linear patterns across quantiles more closely than linear quantile regression (LinearQR), while sensitivity checks across time windows and non-imputed observations clarify where terminal-year findings depend on data availability and imputation.
+
+# Empirical Evidence
+
+```{r load-metrics}
+qrf_vs_qr_path <- file.path(out_dir, "qrf_vs_linear_qr_metrics.csv")
+if (file.exists(qrf_vs_qr_path)) {
+  kable(read_csv(qrf_vs_qr_path, show_col_types = FALSE), caption = "Benchmark: QRF vs. Linear Quantile Regression")
+}
+
+oob_path <- file.path(out_dir, "missforest_oob_error.csv")
+if (file.exists(oob_path)) {
+  kable(read_csv(oob_path, show_col_types = FALSE), caption = "MissForest Hyperparameters and Out-of-Bag Error")
+}
+
+spearman_path <- file.path(out_dir, "spearman_dea_sfa_consistency.csv")
+if (file.exists(spearman_path)) {
+  kable(read_csv(spearman_path, show_col_types = FALSE), caption = "Rank and Concordance Diagnostics (DEA vs. SFA)")
+}
+```
+
+# Comparative Trajectories
+
+```{r fig-trajectories}
+traj_fig <- file.path(fig_dir, "temporal_trajectory.png")
+box_fig  <- file.path(fig_dir, "efficiency_boxplot.png")
+if (file.exists(traj_fig)) knitr::include_graphics(traj_fig)
+if (file.exists(box_fig))  knitr::include_graphics(box_fig)
+```
+
 # Analysis
-## Quantile Heterogeneity
-- Lower quantiles (Q10): governance, infrastructure bottlenecks
-- Upper quantiles (Q90): education expenditure, innovation
 
-## Great Convergence (2025)
-Global efficiency disparities collapse due to digitalization and standardized protocols.
+## Quantile Heterogeneity and Terminal-Year Sensitivity
 
-## Spending Paradox
-High spending correlates with wealth but negatively with efficiency.
+- Lower and upper quantiles (Q10 vs. Q90) highlight differing associations with structural, educational, and institutional predictors across the distribution.
+- In `no_imputation_comparison.csv`, non-imputed complete observations are available through 2023 (n_complete_obs = 106 in 2023 vs. 226 in the imputed panel), whereas n_complete_obs drops to 0 in 2024 and 2025 for the non-imputed series. Late-period convergence statements should therefore be interpreted alongside `pre_2025` robustness checks (`robustness_summary.csv`) and imputation diagnostics (`imputation_diagnostics_by_year.csv`, `imputation_summary_2025.csv`).
+
+## DEA Ratio Mechanics and Observational Scope
+
+- Negative correlations between input levels and output-oriented DEA efficiency scores partly reflect the mechanical ratio structure of DEA and diminishing marginal returns rather than a standalone empirical anomaly.
+- All findings are observational and predictive/associative in nature and do not establish causal treatment effects.
+
 # Policy Recommendations
+
 ## Tiered Strategy
 
-### 1. Q10–Q25 (Low efficiency)
-- Strengthen governance
-- Improve regulatory quality
+### 1. Lower Quantiles (Q10-Q25)
+- Prioritize governance quality, institutional capacity, and foundational health access.
 
-### 2. Q25–Q75 (Transition)
-- Invest in digital health systems
-- Enable leapfrogging
+### 2. Middle / Transition Quantiles (Q25-Q75)
+- Support digital health workflows, standardized reporting, and operational execution.
 
-### 3. Q75–Q90 (Frontier)
-- Prioritize education and R&D
-- Strengthen innovation ecosystems
+### 3. Upper Quantiles (Q75-Q90)
+- Focus on workforce skills, education, and research/innovation capacity.
 
-## Structural Shift
-Move from resource-based to process-based health systems.
 # Conclusion
-The 2025 convergence marks a paradigm shift toward process-driven efficiency systems.
+
+Combining frontier estimation with non-linear quantile machine learning and explicit sensitivity diagnostics provides a transparent view of cross-country health efficiency patterns while separating robust empirical regularities from imputation-dependent late-period estimates.

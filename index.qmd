@@ -1,18 +1,19 @@
 ---
 title: "Global Health Efficiency: Evidence, Analysis and Policy"
-subtitle: "Transition from RMarkdown to Quarto"
+subtitle: "Reproducible Analytical Overview"
 author: "Romuald Guédé, PhD"
 date: last-modified
 ---
+
 ## Abstract
-Global health systems exhibit strong non-linear efficiency dynamics post-2020.
+
+Empirical and machine-learning evaluation of global health efficiency trajectories (2000-2025), supported by imputation diagnostics, `pre_2025` robustness checks, and non-imputed frontier comparisons.
+
 ## Empirical Evidence
-- Translog frontier supported (LR = 378.92)
-- QRF performance (R² = 0.912)
+
+- Predictive benchmarking (`outputs/qrf_vs_linear_qr_metrics.csv`) compares Quantile Regression Forests (`QRF`) against linear quantile regression (`LinearQR`).
+- Missing-data and sensitivity outputs (`outputs/missforest_oob_error.csv`, `outputs/no_imputation_comparison.csv`, `outputs/robustness_summary.csv`) document imputation rates and non-imputed coverage through 2023 vs. 2024-2025.
+
 ## Comparative Trajectories
-![Trajectories](../outputs/figures/comparative_trajectories.png)
-## Policy Recommendations
-### Q10–Q25 (Low efficiency)
-- Strengthen governance and regulatory quality.
-### Q75–Q90 (Frontier)
-- Prioritize innovation ecosystems and R&D.
+
+![Temporal Trajectory](outputs/figures/temporal_trajectory.png)

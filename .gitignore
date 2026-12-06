@@ -22,3 +22,6 @@ Master Orchestrator.R
 *.DS_Store
 Thumbs.db
 .quarto/
+
+/.quarto/
+**/*.quarto_ipynb
