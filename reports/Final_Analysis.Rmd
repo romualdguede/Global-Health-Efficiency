@@ -43,13 +43,6 @@ if (file.exists(spearman_path)) {
   kable(read_csv(spearman_path, show_col_types = FALSE), caption = "Rank and Concordance Diagnostics (DEA vs. SFA)")
 }
 
-translog_path <- file.path(out_dir, "translog_sfa_coefficients.csv")
-if (file.exists(translog_path)) {
-  translog_df <- read_csv(translog_path, show_col_types = FALSE) %>%
-    mutate(across(where(is.numeric), ~ round(.x, 4)))
-  kable(translog_df, caption = "Translog Stochastic Frontier (SFA) Coefficient Estimates")
-}
-
 rob_path <- file.path(out_dir, "robustness_summary.csv")
 if (file.exists(rob_path)) {
   rob_df <- read_csv(rob_path, show_col_types = FALSE) %>%
@@ -59,7 +52,7 @@ if (file.exists(rob_path)) {
 }
 ```
 
-Note on DEA-SFA concordance and translog SFA: Because output-oriented DEA efficiency scores take values greater than or equal to 1 (where higher values denote greater distance from the frontier), whereas parametric SFA technical efficiency scores lie in [0, 1] (where higher values denote higher efficiency), the negative rank correlations in `spearman_dea_sfa_consistency.csv` (Spearman rho = -0.718 on the pooled sample; -0.730 on country means) reflect consistent country rankings across non-parametric and parametric frontiers. In annual SFA cross-sections where maximum-likelihood log-likelihood does not exceed OLS, estimated inefficiency dispersion is near zero and should be interpreted alongside the translog frontier estimates (`translog_sfa_coefficients.csv`).
+Note on DEA-SFA concordance and frontier estimation: Because output-oriented DEA efficiency scores take values greater than or equal to 1 (where higher values denote greater distance from the frontier), whereas parametric SFA technical efficiency scores lie in [0, 1] (where higher values denote higher efficiency), the negative rank correlations in `spearman_dea_sfa_consistency.csv` (Spearman rho = -0.7183 on the pooled sample; -0.7295 on country means; -0.7146 on 2000-2024; Kendall tau = -0.5632) reflect consistent country rankings across non-parametric and parametric frontiers. In annual SFA cross-sections where maximum-likelihood log-likelihood does not exceed OLS, estimated inefficiency dispersion is near zero and annual rank diagnostics (`spearman_dea_sfa_by_year.csv`) should be read with that caveat.
 
 # Comparative Trajectories
 
@@ -127,7 +120,7 @@ if (file.exists(box_fig))      knitr::include_graphics(box_fig)
 
 - The density distribution (`density_distribution_global_health_efficiency.png`) and quantile trajectories (`evolution_health_efficiency_quantile.png`) illustrate how efficiency dispersion shifts across quantiles and years.
 - Lower and upper quantiles (Q10 vs. Q90) highlight differing associations with structural, educational, and institutional predictors across the distribution.
-- In `no_imputation_comparison.csv`, non-imputed complete observations are available through 2023 (n_complete_obs = 106 in 2023 vs. 226 in the imputed panel), whereas n_complete_obs drops to 0 in 2024 and 2025 for the non-imputed series. Late-period convergence statements should therefore be interpreted alongside `pre_2025` robustness checks (`robustness_summary.csv`, where QRF retains R2_mean = 0.937-0.998 vs. 0.242-0.664 for LinearQR) and imputation diagnostics (`imputation_diagnostics_by_year.csv`, `imputation_summary_2025.csv`).
+- In `no_imputation_comparison.csv`, non-imputed complete observations are available through 2023 (n_complete_obs = 106 in 2023 vs. 226 in the imputed panel), whereas n_complete_obs drops to 0 in 2024 and 2025 for the non-imputed series. In `imputation_summary_2025.csv`, pre-imputation missingness in 2025 reaches 100% for `water_acc` and `life_expectancy` and 99.12% for `edu_exp` (with MissForest OOB NRMSE = 0.2045 in `missforest_oob_error.csv`). Late-period convergence statements should therefore be interpreted alongside `pre_2025` robustness checks (`robustness_summary.csv`, where QRF retains R2_mean = 0.937-0.998 vs. 0.242-0.664 for LinearQR) and annual imputation diagnostics (`imputation_diagnostics_by_year.csv`).
 
 ## DEA Ratio Mechanics and Observational Scope
 
