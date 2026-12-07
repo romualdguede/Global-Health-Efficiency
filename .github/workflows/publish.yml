@@ -4,6 +4,11 @@ on:
   push:
     branches: [ main ]
   workflow_dispatch:
+    inputs:
+      run_orchestrator:
+        description: "Run Master Orchestrator / 00_OneClick_Project_Execution.R before rendering"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -17,6 +22,20 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Install system libraries for R packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libxml2-dev \
+            libglpk-dev \
+            libfontconfig1-dev \
+            libharfbuzz-dev \
+            libfribidi-dev \
+            libfreetype6-dev \
+            libpng-dev \
+            libtiff5-dev \
+            libjpeg-dev
+
       - name: Install Quarto
         uses: quarto-dev/quarto-actions/setup@v2
 
@@ -28,20 +47,25 @@ jobs:
       - name: Install Dependencies
         run: |
           Rscript -e '
+            options(warn = 1)
             pkgs <- c(
               "pacman", "tidyverse", "rmarkdown", "knitr", "readr", "dplyr",
               "ggplot2", "tidyr", "plotly", "factoextra", "hrbrthemes",
               "RColorBrewer", "shinydashboard", "quantreg", "quantregForest",
-              "missForest", "frontier", "Benchmarking"
+              "missForest", "frontier", "Benchmarking", "officer", "xml2"
             )
-            for (p in pkgs) {
-              if (!requireNamespace(p, quietly = TRUE)) {
-                try(install.packages(p, dependencies = TRUE), silent = TRUE)
-              }
+            missing <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]
+            if (length(missing) > 0) {
+              install.packages(missing, dependencies = TRUE)
+            }
+            still_missing <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]
+            if (length(still_missing) > 0) {
+              stop("Missing R packages: ", paste(still_missing, collapse = ", "))
             }
           '
 
-      - name: Run Master Orchestrator
+      - name: Run Master Orchestrator (when explicitly enabled)
+        if: ${{ inputs.run_orchestrator == true }}
         env:
           GITHUB_ACTIONS: "true"
         run: |
