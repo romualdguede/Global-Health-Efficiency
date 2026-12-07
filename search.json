@@ -1,0 +1,65 @@
+[
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Global Health Efficiency: Evidence, Analysis and Policy",
+    "section": "",
+    "text": "Empirical and machine-learning evaluation of global health efficiency trajectories (2000-2025), supported by imputation diagnostics, pre_2025 robustness checks, and non-imputed frontier comparisons."
+  },
+  {
+    "objectID": "index.html#abstract",
+    "href": "index.html#abstract",
+    "title": "Global Health Efficiency: Evidence, Analysis and Policy",
+    "section": "",
+    "text": "Empirical and machine-learning evaluation of global health efficiency trajectories (2000-2025), supported by imputation diagnostics, pre_2025 robustness checks, and non-imputed frontier comparisons."
+  },
+  {
+    "objectID": "index.html#empirical-evidence",
+    "href": "index.html#empirical-evidence",
+    "title": "Global Health Efficiency: Evidence, Analysis and Policy",
+    "section": "Empirical Evidence",
+    "text": "Empirical Evidence\n\nPredictive benchmarking (outputs/qrf_vs_linear_qr_metrics.csv) compares Quantile Regression Forests (QRF) against linear quantile regression (LinearQR).\nMissing-data and sensitivity outputs (outputs/missforest_oob_error.csv, outputs/no_imputation_comparison.csv, outputs/robustness_summary.csv) document imputation rates and non-imputed coverage through 2023 vs. 2024-2025."
+  },
+  {
+    "objectID": "index.html#comparative-trajectories",
+    "href": "index.html#comparative-trajectories",
+    "title": "Global Health Efficiency: Evidence, Analysis and Policy",
+    "section": "Comparative Trajectories",
+    "text": "Comparative Trajectories\n\n\n\nTemporal Trajectory"
+  },
+  {
+    "objectID": "reports/Final_Analysis.html",
+    "href": "reports/Final_Analysis.html",
+    "title": "Global Health Efficiency: Evidence, Analysis and Policy",
+    "section": "",
+    "text": "This report summarizes the empirical and machine-learning evaluation of global health efficiency trajectories across 2000-2025, benchmarked against robustness and non-imputed sensitivity checks. Predictive models such as Quantile Regression Forests (QRF) capture non-linear patterns across quantiles more closely than linear quantile regression (LinearQR), while sensitivity checks across time windows and non-imputed observations clarify where terminal-year findings depend on data availability and imputation."
+  },
+  {
+    "objectID": "reports/Final_Analysis.html#quantile-heterogeneity-and-terminal-year-sensitivity",
+    "href": "reports/Final_Analysis.html#quantile-heterogeneity-and-terminal-year-sensitivity",
+    "title": "Global Health Efficiency: Evidence, Analysis and Policy",
+    "section": "Quantile Heterogeneity and Terminal-Year Sensitivity",
+    "text": "Quantile Heterogeneity and Terminal-Year Sensitivity\n\nThe density distribution (density_distribution_global_health_efficiency.png) and quantile trajectories (evolution_health_efficiency_quantile.png) illustrate how efficiency dispersion shifts across quantiles and years.\nLower and upper quantiles (Q10 vs. Q90) highlight differing associations with structural, educational, and institutional predictors across the distribution.\nIn no_imputation_comparison.csv, non-imputed complete observations are available through 2023 (n_complete_obs = 106 in 2023 vs. 226 in the imputed panel), whereas n_complete_obs drops to 0 in 2024 and 2025 for the non-imputed series. In imputation_summary_2025.csv, pre-imputation missingness in 2025 reaches 100% for water_acc and life_expectancy and 99.12% for edu_exp (with MissForest OOB NRMSE = 0.2045 in missforest_oob_error.csv). Late-period convergence statements should therefore be interpreted alongside pre_2025 robustness checks (robustness_summary.csv, where QRF retains R2_mean = 0.937-0.998 vs. 0.242-0.664 for LinearQR) and annual imputation diagnostics (imputation_diagnostics_by_year.csv)."
+  },
+  {
+    "objectID": "reports/Final_Analysis.html#dea-ratio-mechanics-and-observational-scope",
+    "href": "reports/Final_Analysis.html#dea-ratio-mechanics-and-observational-scope",
+    "title": "Global Health Efficiency: Evidence, Analysis and Policy",
+    "section": "DEA Ratio Mechanics and Observational Scope",
+    "text": "DEA Ratio Mechanics and Observational Scope\n\nNegative correlations between input levels and output-oriented DEA efficiency scores partly reflect the mechanical ratio structure of DEA and diminishing marginal returns rather than a standalone empirical anomaly.\nAll findings are observational and predictive/associative in nature and do not establish causal treatment effects."
+  },
+  {
+    "objectID": "reports/Final_Analysis.html#tiered-strategy",
+    "href": "reports/Final_Analysis.html#tiered-strategy",
+    "title": "Global Health Efficiency: Evidence, Analysis and Policy",
+    "section": "Tiered Strategy",
+    "text": "Tiered Strategy\n\n1. Lower Quantiles (Q10-Q25)\n\nPrioritize governance quality, institutional capacity, and foundational health access.\n\n\n\n2. Middle / Transition Quantiles (Q25-Q75)\n\nSupport digital health workflows, standardized reporting, and operational execution.\n\n\n\n3. Upper Quantiles (Q75-Q90)\n\nFocus on workforce skills, education, and research/innovation capacity."
+  },
+  {
+    "objectID": "response_to_reviewers.html",
+    "href": "response_to_reviewers.html",
+    "title": "Response to Reviewers — Point-by-Point Table",
+    "section": "",
+    "text": "Response to Reviewers — Point-by-Point Table\nManuscript Title: Quantile Regression of Global Health Efficiency Trajectories: A Statistical Machine-Learning Approach\nJournal: Applied Economics\nGitHub Repository: https://github.com/romualdguede/Global-Health-Efficiency\nZenodo DOI Archive: https://doi.org/10.5281/zenodo.24878098\n\n\n\n\n\n\n\nReviewer Comment\nAuthor Response & Manuscript Changes\n\n\n\n\n1. Terminal-Year (2025) Convergence, DEA Orientation, and Simar–Wilson Double Bootstrap\nWe specify output-oriented Variable Returns to Scale (VRS) DEA alongside Simar–Wilson double-bootstrap bias correction (dea.boot, N1 = 200, N2 = 1000, set.seed(2026)) in 02_Clean_and_Merge.R, and compare alternative orientations and returns to scale in dea_sensitivity_specs.csv and dea_annual_diagnostics.csv. In the manuscript, we justify output orientation for public health systems, distinguish raw vs. bias-corrected Simar–Wilson scores, and discuss late-period (including 2025) convergence dynamics.\n\n\n2. MissForest Imputation Rates, 2025 Coverage, and Non-Imputed Sensitivity Scenario\nIn 02_Clean_and_Merge.R, we report missingness before imputation, after intra-country linear interpolation, and after MissForest imputation (ntree = 100, maxiter = 10, set.seed(2026)), exporting imputation_diagnostics_by_year.csv, imputation_summary_2025.csv, and missforest_oob_error.csv. We also estimate frontier models on non-imputed observations (master_database_no_imputation.csv and no_imputation_comparison.csv) and report exact imputation shares (including 2025) in the manuscript.\n\n\n3. Cross-Method Rank Consistency (Spearman vs. Likelihood Ratio Test)\nIn 04_Robust_Analysis.R (Section 7B), we compute Spearman rank correlations (\\(\\rho\\)) and Kendall \\(\\tau\\) between DEA and SFA scores across pooled country-years (2000–2025), country averages (2000–2025), the pre_2025 subsample (2000–2024), and annual cross-sections (spearman_dea_sfa_consistency.csv, spearman_dea_sfa_by_year.csv). In the manuscript, we distinguish rank consistency from formal functional-form likelihood-ratio (LR) tests.\n\n\n4. Reconciling 2025 Convergence with Quantile Heterogeneity (Q10 vs. Q90)\nWe added a pre_2025 (year &lt;= 2024) robustness scenario to 04_Robust_Analysis.R alongside full_sample, post_2000, pre_2015, and outliers_removed. In Sections 3.2.c, 5, and Table 4 notes, we clarify that Quantile Regression Forest (QRF) estimates and variable importance metrics capture longitudinal and cross-regime dispersion across quantiles even when late-period dispersion narrows.\n\n\n5. Harmonizing Predictive Performance Metrics (\\(R^2\\), \\(\\text{MAE}\\), and \\(\\text{RMSE}\\))\nWe standardized compute_metrics() across 03_Econometric_Analysis.R and 04_Robust_Analysis.R for \\(\\text{RMSE}\\), \\(\\text{MAE}\\), and \\(R^2\\), and benchmarked QRF against linear quantile regression across \\(\\tau \\in \\{0.10, 0.50, 0.90\\}\\) (qrf_vs_linear_qr_metrics.csv). In the manuscript (Abstract, Sections 1.4, 2.4, 3.2.c, 4.4, 5.2, and tables), we aligned all reported metrics and fixed discrepancies such as (0.91 vs. 0.08) and the MEA typo.\n\n\n6. Open Science, Repository Portability, Security Boundaries, and Session Metadata\nScripts 02_Clean_and_Merge.R through 06_Interactive_Dashboard.R and scripts/run_reproducible_analysis.R use portable project-root resolution (get_project_root()) and record session metadata in outputs/session_info.txt (paired with Appendix Table F). Private orchestration and credentialed acquisition scripts remain excluded via .gitignore, while public analytical scripts and session metadata are available at https://github.com/romualdguede/Global-Health-Efficiency and archived at https://doi.org/10.5281/zenodo.24878098 (Sections 1.5, 3.1.a, and 4.5 updated accordingly).\n\n\n7. Reframing the “Spending Paradox” as a Mechanical Property of DEA\nIn 02_Bis_Feature_Engineering.R, we export pairwise correlations among GDP per capita, health expenditure, and efficiency scores (spending_efficiency_correlations.csv). In the manuscript (Abstract, Section 3.1.c, and Sections 5.1 and 6.1), we interpret the spending–GDP correlation (\\(r = 0.95\\)) and spending–DEA correlation (\\(r = -0.15\\)) through DEA ratio mechanics and diminishing marginal returns, noting that residualizing spending on GDP addresses predictor collinearity rather than DEA ratio mechanics.\n\n\n8. Reporting Translog SFA Coefficient Estimates\nWe estimate Cobb–Douglas and Translog stochastic frontier models (including linear, quadratic, and pairwise interaction terms) and export translog_sfa_coefficients.csv and lr_cd_vs_translog.csv. Section 3.3 cross-references the translog estimates, and an appendix table reports the parameter estimates to document non-linearities and input interactions.\n\n\n9. Editorial Polish, Terminology, Citations, Section Structure, and Internal Consistency\nWe standardized acronyms and English usage (replacing OCDE with OECD and removing stray French terms/typos), added Koenker and Bassett (1978) to the citations and references, reconciled in-text citations with the reference list, clarified the role of HALE (Health-Adjusted Life Expectancy), verified LR test statistics and \\(p\\)-values, harmonized correspondence contact details (romualdguede.26@gmail.com), and streamlined overlapping material between Sections 3.2 and 4."
+  }
+]
