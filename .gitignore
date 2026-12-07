@@ -26,3 +26,6 @@ Thumbs.db
 /.quarto/
 **/*.quarto_ipynb
 n# Private manuscript drafts (keep local only, never push to GitHub)noutputs/Manuscript_*.docxnManuscript_*.docxn
+# Private manuscript drafts (keep local only, never push to GitHub)
+outputs/Manuscript_*.docx
+Manuscript_*.docx
