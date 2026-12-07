@@ -33,3 +33,9 @@ Manuscript_*.docx
 # Quarto local site build directory
 _site/
 Cover Letter.R
+
+# Fichiers privés de soumission et réponses aux évaluateurs
+*response_to_reviewers*
+*Cover_Letter*
+Cover Letter.R
+*.docx
