@@ -16,6 +16,18 @@ panel_candidates <- c(
 )
 panel_path <- panel_candidates[file.exists(panel_candidates)][1]
 
+if (is.na(panel_path)) {
+  csvs <- list.files("outputs", pattern = "\\.csv$", full.names = TRUE)
+  for (f in csvs) {
+    hdr <- names(read_csv(f, n_max = 1, show_col_types = FALSE))
+    if (all(c("iso3", "year") %in% tolower(hdr)) &&
+        any(grepl("dea", tolower(hdr)))) {
+      panel_path <- f
+      break
+    }
+  }
+}
+
 if (!is.na(panel_path)) {
   df <- read_csv(panel_path, show_col_types = FALSE)
   names(df) <- tolower(names(df))
@@ -27,6 +39,7 @@ if (!is.na(panel_path)) {
     df[[dea_col]]
   }
 
+  # Figure C : Comparative Efficiency Trajectories (ALB, CAN, FRA, USA)
   sel_iso <- c("ALB", "CAN", "FRA", "USA")
   if (all(c("iso3", "year") %in% names(df))) {
     p_comp <- df %>%
@@ -46,6 +59,7 @@ if (!is.na(panel_path)) {
     ggsave(file.path(fig_dir, "comparative_trajectories.png"), p_comp, width = 9, height = 5, dpi = 300)
   }
 
+  # Figure D : Temporal Trajectory of Mean Efficiency (2000-2025)
   p_temp <- df %>%
     filter(year >= 2000, year <= 2025) %>%
     group_by(year) %>%
@@ -62,6 +76,7 @@ if (!is.na(panel_path)) {
     theme_minimal(base_size = 12)
   ggsave(file.path(fig_dir, "temporal_trajectory.png"), p_temp, width = 8, height = 6, dpi = 300)
 
+  # Appendix Figure 1 : Efficiency Boxplot (2000-2025)
   p_box <- df %>%
     filter(year >= 2000, year <= 2025) %>%
     ggplot(aes(x = factor(year), y = dea_out)) +
@@ -76,6 +91,7 @@ if (!is.na(panel_path)) {
     theme(axis.text.x = element_text(angle = 45, hjust = 1))
   ggsave(file.path(fig_dir, "efficiency_boxplot.png"), p_box, width = 9, height = 6, dpi = 300)
 
+  # Appendix Figure 4 : Evolution of Health Efficiency by Quantiles (Q10, Q50, Q90)
   q_panel <- df %>%
     filter(year >= 2000, year <= 2025) %>%
     group_by(year) %>%
@@ -100,18 +116,60 @@ if (!is.na(panel_path)) {
     theme(legend.position = "bottom")
   ggsave(file.path(fig_dir, "evolution_health_efficiency_quantile.png"), p_quant, width = 9, height = 5.5, dpi = 300)
 
-  no_imp_path <- "outputs/no_imputation_comparison.csv"
-  if (file.exists(no_imp_path)) {
-    ni_df <- read_csv(no_imp_path, show_col_types = FALSE) %>% filter(!is.na(mean_dea_bc))
-    p_dens <- ggplot(ni_df, aes(x = mean_dea_bc, fill = dataset)) +
-      geom_density(alpha = 0.45) +
+  # Figure A (spending paradox) : matrice de correlation sur les variables cles disponibles
+  num_cols <- intersect(
+    c("gdp_pc", "health_exp", "health_exp_pc", "dea_out", "dea_raw", "sfa_score", "life_expectancy", "water_acc", "urban_pop", "edu_exp"),
+    names(df)
+  )
+  if (length(num_cols) >= 3) {
+    cmat <- cor(df[, num_cols], use = "pairwise.complete.obs")
+    c_df <- as.data.frame(as.table(cmat))
+    names(c_df) <- c("Var1", "Var2", "Corr")
+    p_sp <- ggplot(c_df, aes(x = Var1, y = Var2, fill = Corr)) +
+      geom_tile(color = "white") +
+      geom_text(aes(label = sprintf("%.2f", Corr)), size = 3) +
+      scale_fill_gradient2(low = "#B2182B", mid = "white", high = "#2166AC", midpoint = 0, limits = c(-1, 1)) +
       labs(
-        title = "Density Distribution of Global Health Efficiency (DEA Bias-Corrected Means)",
-        x = "Annual Mean DEA Bias-Corrected Score (>= 1)",
-        y = "Density",
-        fill = "Sample"
+        title = "Correlation Matrix: Income, Health Spending, and Efficiency Scores",
+        x = NULL,
+        y = NULL,
+        fill = "Correlation"
       ) +
-      theme_minimal(base_size = 12)
-    ggsave(file.path(fig_dir, "density_distribution_global_health_efficiency.png"), p_dens, width = 9, height = 5, dpi = 300)
+      theme_minimal(base_size = 11) +
+      theme(axis.text.x = element_text(angle = 35, hjust = 1))
+    ggsave(file.path(fig_dir, "spending_paradox_correlation.png"), p_sp, width = 8.5, height = 6, dpi = 300)
   }
+}
+
+# Appendix Figure 5 : Density Distribution (Imputed vs Non-Imputed)
+no_imp_path <- "outputs/no_imputation_comparison.csv"
+if (file.exists(no_imp_path)) {
+  ni_df <- read_csv(no_imp_path, show_col_types = FALSE) %>% filter(!is.na(mean_dea_bc))
+  p_dens <- ggplot(ni_df, aes(x = mean_dea_bc, fill = dataset)) +
+    geom_density(alpha = 0.45) +
+    labs(
+      title = "Density Distribution of Global Health Efficiency (DEA Bias-Corrected Means)",
+      x = "Annual Mean DEA Bias-Corrected Score (>= 1)",
+      y = "Density",
+      fill = "Sample"
+    ) +
+    theme_minimal(base_size = 12)
+  ggsave(file.path(fig_dir, "density_distribution_global_health_efficiency.png"), p_dens, width = 9, height = 5, dpi = 300)
+}
+
+# Figure diagnostique manquants 2025 (si disponible)
+imp25_path <- "outputs/imputation_summary_2025.csv"
+if (file.exists(imp25_path)) {
+  i25 <- read_csv(imp25_path, show_col_types = FALSE) %>% distinct(variable, pct_imputed, stage)
+  p_i25 <- ggplot(i25, aes(x = reorder(variable, pct_imputed), y = pct_imputed, fill = stage)) +
+    geom_col(position = "dodge") +
+    coord_flip() +
+    labs(
+      title = "Pre-Imputation Missingness Share in 2025 by Variable",
+      x = "Variable",
+      y = "Missing / Imputed Share (%)",
+      fill = "Stage"
+    ) +
+    theme_minimal(base_size = 11)
+  ggsave(file.path(fig_dir, "missingness_2025.png"), p_i25, width = 8.5, height = 4.5, dpi = 300)
 }
