@@ -29,3 +29,6 @@ n# Private manuscript drafts (keep local only, never push to GitHub)noutputs/Man
 # Private manuscript drafts (keep local only, never push to GitHub)
 outputs/Manuscript_*.docx
 Manuscript_*.docx
+
+# Quarto local site build directory
+_site/
