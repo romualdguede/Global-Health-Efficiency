@@ -1,5 +1,33 @@
 [
   {
+    "objectID": "reports/Final_Analysis.html",
+    "href": "reports/Final_Analysis.html",
+    "title": "Global Health Efficiency: Evidence, Analysis and Policy",
+    "section": "",
+    "text": "This report summarizes the empirical and machine-learning evaluation of global health efficiency trajectories across 2000-2025, benchmarked against robustness and non-imputed sensitivity checks. Predictive models such as Quantile Regression Forests (QRF) capture non-linear patterns across quantiles more closely than linear quantile regression (LinearQR), while sensitivity checks across time windows and non-imputed observations clarify where terminal-year findings depend on data availability and imputation."
+  },
+  {
+    "objectID": "reports/Final_Analysis.html#quantile-heterogeneity-and-terminal-year-sensitivity",
+    "href": "reports/Final_Analysis.html#quantile-heterogeneity-and-terminal-year-sensitivity",
+    "title": "Global Health Efficiency: Evidence, Analysis and Policy",
+    "section": "Quantile Heterogeneity and Terminal-Year Sensitivity",
+    "text": "Quantile Heterogeneity and Terminal-Year Sensitivity\n\nThe density distribution (density_distribution_global_health_efficiency.png) and quantile trajectories (evolution_health_efficiency_quantile.png) illustrate how efficiency dispersion shifts across quantiles and years.\nLower and upper quantiles (Q10 vs. Q90) highlight differing associations with structural, educational, and institutional predictors across the distribution.\nIn no_imputation_comparison.csv, non-imputed complete observations are available through 2023 (n_complete_obs = 106 in 2023 vs. 226 in the imputed panel), whereas n_complete_obs drops to 0 in 2024 and 2025 for the non-imputed series. In imputation_summary_2025.csv, pre-imputation missingness in 2025 reaches 100% for water_acc and life_expectancy and 99.12% for edu_exp (with MissForest OOB NRMSE = 0.2045 in missforest_oob_error.csv). Late-period convergence statements should therefore be interpreted alongside pre_2025 robustness checks (robustness_summary.csv, where QRF retains R2_mean = 0.937-0.998 vs. 0.242-0.664 for LinearQR) and annual imputation diagnostics (imputation_diagnostics_by_year.csv)."
+  },
+  {
+    "objectID": "reports/Final_Analysis.html#dea-ratio-mechanics-and-observational-scope",
+    "href": "reports/Final_Analysis.html#dea-ratio-mechanics-and-observational-scope",
+    "title": "Global Health Efficiency: Evidence, Analysis and Policy",
+    "section": "DEA Ratio Mechanics and Observational Scope",
+    "text": "DEA Ratio Mechanics and Observational Scope\n\nNegative correlations between input levels and output-oriented DEA efficiency scores partly reflect the mechanical ratio structure of DEA and diminishing marginal returns rather than a standalone empirical anomaly.\nAll findings are observational and predictive/associative in nature and do not establish causal treatment effects."
+  },
+  {
+    "objectID": "reports/Final_Analysis.html#tiered-strategy",
+    "href": "reports/Final_Analysis.html#tiered-strategy",
+    "title": "Global Health Efficiency: Evidence, Analysis and Policy",
+    "section": "Tiered Strategy",
+    "text": "Tiered Strategy\n\n1. Lower Quantiles (Q10-Q25)\n\nPrioritize governance quality, institutional capacity, and foundational health access.\n\n\n\n2. Middle / Transition Quantiles (Q25-Q75)\n\nSupport digital health workflows, standardized reporting, and operational execution.\n\n\n\n3. Upper Quantiles (Q75-Q90)\n\nFocus on workforce skills, education, and research/innovation capacity."
+  },
+  {
     "objectID": "index.html",
     "href": "index.html",
     "title": "Global Health Efficiency: Evidence, Analysis and Policy",
@@ -33,34 +61,6 @@
     "title": "Point-by-Point Response Table to Reviewers",
     "section": "",
     "text": "Point-by-Point Response Table to Reviewers\nManuscript ID: 261148275\nTitle: Quantile Regression of Global Health Efficiency Trajectories: A Statistical Machine-Learning Approach\nAuthor: Romuald Guédé\nTarget Journal: Applied Economics\nRepository & Permanent Archive: GitHub (romualdguede/Global-Health-Efficiency) | Zenodo DOI: 10.5281/zenodo.24878098\n\n\n\n\n\n\n\n\n\nComment ID\nReviewer / Editorial Concern\nSummary of Revision & Empirical Resolution\nExact Location in Revised Manuscript & Code\n\n\n\n\nR1.1\nInternal consistency of QRF vs. Linear QR predictive metrics (R², MAE, RMSE varied across sections and tables).\nStandardized all predictive accuracy metrics across the Abstract, Hypotheses, Literature Review, Methodology, Results, and Conclusion to the verified out-of-sample benchmark: QRF (R² = 0.976, MAE = 0.006, RMSE = 0.011) vs. Linear QR (R² = 0.880, MAE = 0.018, RMSE = 0.026). Corrected the column header typo MEA to MAE in Table 4 and Table A.\nAbstract; Section 1.4 (H3); Section 2.4; Section 3.2(c); Section 4.4 (Table 4); Section 5.2; Section 6.1; Appendix Table A (outputs/qrf_vs_linear_qr_metrics.csv).\n\n\nR1.2\nDEA vs. SFA rank correlation sign and interpretation (ρ = -0.718, p &lt; 0.001 vs. claims of strong positive concordance).\nClarified explicitly that output-oriented bias-corrected DEA scores (\\(\\theta_{BC} \\ge 1.0\\), where 1.0 denotes the frontier) and parametric SFA efficiency scores (\\(TE \\in (0, 1]\\), where 1.0 denotes the frontier) have opposite frontier orientations. Consequently, ρ = -0.718 (p &lt; 0.001; Kendall’s \\(\\tau = -0.563\\)) represents strong inverse ordinal alignment across opposite scales alongside expected structural differences from SFA’s separation of stochastic noise (\\(v_{it}\\)) and technical inefficiency (\\(u_{it}\\)).\nAbstract; Section 3.2(b); Section 4.3 (Table 3); Section 4.5; Appendix Table D.\n\n\nR1.3\n2025 “Great Convergence” vs. reporting lags and missForest imputation smoothing.\nAdded full variable-by-year missingness and imputation diagnostics for 2025 (Table 1 and Appendix Figure 6) and re-estimated both DEA and SFA frontiers on a strictly non-imputed observed subsample (master_database_no_imputation.csv, Appendix Figure 5). Reframed the 2025 compression as a conditional end-of-sample pattern sensitive to specification choices (VRS vs. CRS, orientation, outlier trimming) and 2025 data availability rather than an unconditional collapse of structural disparities.\nAbstract; Section 2.1; Section 3.1(d) (Table 1); Section 3.2(a); Section 5.4; Appendix Figures 5 & 6 (outputs/imputation_summary_2025.csv, outputs/no_imputation_comparison.csv).\n\n\nR1.4\nSpending-GDP multicollinearity and mechanical structure of the “spending paradox” (r = 0.95 vs. r = -0.15).\nAdded a dedicated subsection explaining two distinct mechanisms: (1) orthogonalizing health expenditure against GDP per capita removes predictor collinearity in second-stage QRF and linear QR models, and (2) the negative bivariate correlation (r = -0.15) between spending and DEA efficiency reflects diminishing marginal returns along a concave health production frontier and DEA’s relative envelopment geometry rather than an empirical anomaly. Aligned Figure A (correlation matrix) and its caption accordingly.\nAbstract; Section 3.1(c); Section 5.1 (Figure A); Section 6.1.\n\n\nR2.1\nFunctional form justification (Cobb-Douglas vs. Translog) and Simar-Wilson bias correction.\nDocumented the Likelihood Ratio test rejecting Cobb-Douglas in favour of the flexible translog production frontier (Stat = 378.92, p &lt; 0.001, Table 2) and detailed the Simar-Wilson (2007) double-bootstrap procedure (N1 = 200, N2 = 1000) used to remove finite-sample upward bias and construct consistent confidence intervals.\nAbstract; Section 2.1; Section 3.2(a); Section 3.3; Section 4.1 (Table 2); Section 4.2.\n\n\nR2.2\nDistributional heterogeneity (Q10 vs. Q90) and QRF pooling window.\nClarified that QRF models and quantile-specific variable importance scores (Table 6) are estimated across the 2000–2025 panel and validated against the pre-2025 subsample (2000–2024) so distributional contrasts (Q10 governed by institutional quality and basic infrastructure vs. Q90 driven by education expenditure, Importance = 0.633, and economic/innovation capacity) are not artefacts of terminal-year compression.\nAbstract; Section 2.3; Section 3.2(c); Section 5.2 (Table 6); Section 5.3; Section 6.2.\n\n\nR2.3\nHarmonization of figure scales and visual diagnostics.\nStandardized all DEA trajectories, boxplots, quantile evolution plots, and density comparisons onto the unified output-oriented bias-corrected DEA scale (\\(\\theta_{BC} \\ge 1.0\\), with 1.00 = efficiency frontier) via scripts/harmonize_figures.R.\nSection 5.1 (Figure A); Section 5.4 (Figures D & C); Appendix Figures 1–6.\n\n\nE.1\nEditorial cleanup, cross-referencing accuracy, and open-science reproducibility.\nCorrected internal table cross-references (Table 5 descriptive statistics and Table 6 variable importance), removed stray editorial placeholders and unbundled file references, documented the exact R 4.5.2 session environment (docs/sessionInfo.txt, Table G) and fixed random seed (set.seed(2026)), and archived the replication repository on Zenodo (10.5281/zenodo.24878098).\nSections 3.3, 4.5, 5.1, 5.2; Data and Code Availability; Appendix Tables F & G; scripts/run_reproducible_analysis.R."
-  },
-  {
-    "objectID": "reports/Final_Analysis.html",
-    "href": "reports/Final_Analysis.html",
-    "title": "Global Health Efficiency: Evidence, Analysis and Policy",
-    "section": "",
-    "text": "This report summarizes the empirical and machine-learning evaluation of global health efficiency trajectories across 2000-2025, benchmarked against robustness and non-imputed sensitivity checks. Predictive models such as Quantile Regression Forests (QRF) capture non-linear patterns across quantiles more closely than linear quantile regression (LinearQR), while sensitivity checks across time windows and non-imputed observations clarify where terminal-year findings depend on data availability and imputation."
-  },
-  {
-    "objectID": "reports/Final_Analysis.html#quantile-heterogeneity-and-terminal-year-sensitivity",
-    "href": "reports/Final_Analysis.html#quantile-heterogeneity-and-terminal-year-sensitivity",
-    "title": "Global Health Efficiency: Evidence, Analysis and Policy",
-    "section": "Quantile Heterogeneity and Terminal-Year Sensitivity",
-    "text": "Quantile Heterogeneity and Terminal-Year Sensitivity\n\nThe density distribution (density_distribution_global_health_efficiency.png) and quantile trajectories (evolution_health_efficiency_quantile.png) illustrate how efficiency dispersion shifts across quantiles and years.\nLower and upper quantiles (Q10 vs. Q90) highlight differing associations with structural, educational, and institutional predictors across the distribution.\nIn no_imputation_comparison.csv, non-imputed complete observations are available through 2023 (n_complete_obs = 106 in 2023 vs. 226 in the imputed panel), whereas n_complete_obs drops to 0 in 2024 and 2025 for the non-imputed series. In imputation_summary_2025.csv, pre-imputation missingness in 2025 reaches 100% for water_acc and life_expectancy and 99.12% for edu_exp (with MissForest OOB NRMSE = 0.2045 in missforest_oob_error.csv). Late-period convergence statements should therefore be interpreted alongside pre_2025 robustness checks (robustness_summary.csv, where QRF retains R2_mean = 0.937-0.998 vs. 0.242-0.664 for LinearQR) and annual imputation diagnostics (imputation_diagnostics_by_year.csv)."
-  },
-  {
-    "objectID": "reports/Final_Analysis.html#dea-ratio-mechanics-and-observational-scope",
-    "href": "reports/Final_Analysis.html#dea-ratio-mechanics-and-observational-scope",
-    "title": "Global Health Efficiency: Evidence, Analysis and Policy",
-    "section": "DEA Ratio Mechanics and Observational Scope",
-    "text": "DEA Ratio Mechanics and Observational Scope\n\nNegative correlations between input levels and output-oriented DEA efficiency scores partly reflect the mechanical ratio structure of DEA and diminishing marginal returns rather than a standalone empirical anomaly.\nAll findings are observational and predictive/associative in nature and do not establish causal treatment effects."
-  },
-  {
-    "objectID": "reports/Final_Analysis.html#tiered-strategy",
-    "href": "reports/Final_Analysis.html#tiered-strategy",
-    "title": "Global Health Efficiency: Evidence, Analysis and Policy",
-    "section": "Tiered Strategy",
-    "text": "Tiered Strategy\n\n1. Lower Quantiles (Q10-Q25)\n\nPrioritize governance quality, institutional capacity, and foundational health access.\n\n\n\n2. Middle / Transition Quantiles (Q25-Q75)\n\nSupport digital health workflows, standardized reporting, and operational execution.\n\n\n\n3. Upper Quantiles (Q75-Q90)\n\nFocus on workforce skills, education, and research/innovation capacity."
   },
   {
     "objectID": "response_to_reviewers.html",
