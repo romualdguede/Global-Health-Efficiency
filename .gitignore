@@ -32,3 +32,4 @@ Manuscript_*.docx
 
 # Quarto local site build directory
 _site/
+Cover Letter.R

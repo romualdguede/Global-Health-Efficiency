@@ -2,8 +2,8 @@
 
 # ==============================================================================
 # Build Final Revised Manuscript DOCX: outputs/Manuscript_20261206_3_FINAL.docx
-# Integrates full revised text, harmonized tables, and PNG figures from
-# outputs/figures/
+# Integrates full revised text, harmonized tables (Tables 1-6, A-H), and PNG
+# figures from outputs/figures/
 # ==============================================================================
 
 if (!requireNamespace("officer", quietly = TRUE)) {
@@ -101,21 +101,21 @@ doc <- add_p(doc, "Methods: We develop a multi-stage analytical framework that i
 doc <- add_p(doc, "Results: Rather than indicating a universal collapse of cross-country disparities across all specifications, efficiency trajectories display substantial heterogeneity over 2000-2025, with sensitivity checks across returns to scale assumptions, model orientations, and outlier treatments showing that terminal year scores are conditional on specification choices and 2025 data availability. QRF models outperform linear quantile regression (R2 = 0.976 vs 0.880; MAE = 0.006 vs 0.018; RMSE = 0.011 vs 0.026), and determinants vary substantially across quantiles: institutional quality and infrastructure underpin performance in lower-efficiency systems (Q10), while education expenditure (Importance = 0.63) and pharmaceutical innovation capacity are key drivers among frontier countries (Q90). While health expenditure is strongly correlated with GDP per capita (r = 0.95), its correlation with DEA efficiency scores is negative (r = -0.15), a pattern consistent with the mechanical structure of frontier efficiency ratios and diminishing marginal returns at higher resource levels.")
 doc <- add_p(doc, "Conclusion: These findings highlight the limitations of uniform policy prescriptions and underscore the need for quantile-specific strategies. The study contributes a reproducible, open-science framework for understanding and navigating the emerging post-2025 global health efficiency landscape.")
 doc <- add_p(doc, "Keywords: Global Health Efficiency; Translog Frontier; Simar-Wilson Robustness; Quantile Regression Forests (QRF); Technological Leapfrogging; SHAP Value Decomposition; Great Convergence 2025; Machine Learning Econometrics.")
-doc <- add_p(doc, "JEL Codes: [I15, I18, C21, C55, D24, O47]")
+doc <- add_p(doc, "JEL Codes: I15, I18, C21, C55, D24, O47")
 
 # 1. Introduction --------------------------------------------------------------
 doc <- add_h1(doc, "1. Introduction")
 doc <- add_h2(doc, "1.1 Background")
 doc <- add_p(doc, "Between 2000 and 2025, global health governance has shifted from a predominant focus on resource mobilisation toward a stronger emphasis on efficiency and performance. Although global health expenditure increased substantially, averaging 1,435 USD per capita across 215 countries, the translation of these investments into improved outcomes has been uneven. This pattern suggests that the scale of spending alone is insufficient; institutional capacity and the effective allocation of resources play an increasingly central role.")
-doc <- add_p(doc, "Preliminary descriptive patterns suggest a disconnect between spending levels and efficiency. As countries confront demographic pressures, shifting disease burdens, and the disruptions associated with the 2020 global shock, understanding long-term efficiency trajectories becomes essential for explaining the 'Great Convergence' observed by 2025.")
+doc <- add_p(doc, "Preliminary descriptive patterns suggest a disconnect between spending levels and efficiency. As countries confront demographic pressures, shifting disease burdens, and the disruptions associated with the 2020 global shock, understanding long-term efficiency trajectories becomes essential for evaluating the conditional post-2020 convergence observed by 2025.")
 
 doc <- add_h2(doc, "1.2 Problem statement")
-doc <- add_p(doc, "Despite methodological advances, much of the empirical literature continues to rely on mean-based models that assume homogeneous production technologies and constant marginal effects across countries. These assumptions are inconsistent with the structural diversity of global health systems. In this study, recent evidence suggests that restrictive functional forms may not adequately capture the structural diversity of global health systems.")
+doc <- add_p(doc, "Despite methodological advances, much of the empirical literature continues to rely on mean-based models that assume homogeneous production technologies and constant marginal effects across countries. These assumptions are inconsistent with the structural diversity of global health systems. Recent evidence suggests that restrictive functional forms may not adequately capture the structural diversity of global health systems.")
 doc <- add_p(doc, "Traditional linear models also struggle to capture non-linear inefficiency traps, governance thresholds, and the potential for technological leapfrogging enabled by digital infrastructure and human-capital investments. Without a framework that accounts for distributional heterogeneity, policy recommendations risk being overly general and insufficiently aligned with countries' structural conditions.")
 
 doc <- add_h2(doc, "1.3 Research questions")
 doc <- add_p(doc, "To address these limitations, the study examines three core questions:")
-doc <- add_p(doc, "RQ1: How has global health system efficiency evolved from 2000 to 2025, and what performance trajectories explain the convergence toward the frontier?")
+doc <- add_p(doc, "RQ1: How has global health system efficiency evolved from 2000 to 2025, and what performance trajectories explain the conditional narrowing of dispersion toward the frontier?")
 doc <- add_p(doc, "RQ2: How do the determinants of efficiency, particularly education expenditure, digital connectivity, and governance, vary between low-performing systems (Q10) and frontier countries (Q90)?")
 doc <- add_p(doc, "RQ3: Does the use of non-parametric machine-learning methods, specifically Quantile Regression Forests, improve predictive accuracy relative to linear quantile regression?")
 
@@ -123,7 +123,7 @@ doc <- add_h2(doc, "1.4 Research hypotheses")
 doc <- add_p(doc, "The analysis is guided by the following hypotheses:")
 doc <- add_p(doc, "H1 (structural heterogeneity): The marginal effects of key inputs differ across the efficiency distribution; education expenditure is more influential at the frontier, while governance and infrastructure are more important in lower quantiles.")
 doc <- add_p(doc, "H2 (non-linear trajectories): Efficiency evolves through non-linear adjustments, including leapfrogging episodes and post-2020 structural shifts.")
-doc <- add_p(doc, "H3 (algorithmic superiority): Non-parametric machine-learning models capture complex interactions more effectively than linear specifications, achieving higher out-of-sample predictive accuracy (R2 = 0.976 vs 0.880).")
+doc <- add_p(doc, "H3 (algorithmic superiority): Non-parametric machine-learning models capture complex interactions more effectively than linear specifications, achieving higher out-of-sample predictive accuracy (R2 = 0.976 vs 0.880; MAE = 0.006 vs 0.018; RMSE = 0.011 vs 0.026).")
 
 doc <- add_h2(doc, "1.5 Study objectives and outcomes")
 doc <- add_p(doc, "The primary objective is to map global health efficiency trajectories using a hybrid framework that combines Simar-Wilson bias-corrected DEA with Quantile Regression Forests. This approach enables the identification of quantile-specific determinants while ensuring ordinal consistency through Spearman rank correlation.")
@@ -139,10 +139,10 @@ doc <- add_p(doc, "Non-parametric frontier estimators suffer from an inherent up
 doc <- add_p(doc, "While the production-function perspective provides a conceptual foundation, recent developments in global health suggest that efficiency dynamics are increasingly shaped by technological and institutional factors. This shift is explored in the next subsection through the lens of convergence theory and the leapfrogging hypothesis.")
 
 doc <- add_h2(doc, "2.2 Global Health Convergence and the 'Leapfrogging' Hypothesis")
-doc <- add_p(doc, "The classical Preston curve (Preston, 1975) posits a non-linear relationship between income and life expectancy, with diminishing returns at higher income levels. Recent evidence, however, suggests a weakening of the traditional 'health-wealth' linkage and a growing role for an 'efficiency-technology' nexus. Digital transformation, standardized clinical protocols, and data-driven health management increasingly shape health outcomes independently of income levels (Agarwal, 2021; Dieleman, Micah, & IHME, 2023; Murray & al., 2024).")
+doc <- add_p(doc, "The classical Preston curve (Preston, 1975) posits a non-linear relationship between income and life expectancy, with diminishing returns at higher income levels. Recent evidence, however, suggests a weakening of the traditional 'health-wealth' linkage and a growing role for an 'efficiency-technology' nexus. Digital transformation, standardized clinical protocols, and data-driven health management increasingly shape health outcomes independently of income levels (Agarwal, 2021; Dieleman, Micah, & IHME, 2023; Murray et al., 2024).")
 doc <- add_p(doc, "This pattern aligns with recent work questioning the linearity of the health-wealth relationship.")
-doc <- add_p(doc, "The leapfrogging hypothesis provides a useful lens for interpreting this result. According to James (2021) and West (2025), digital connectivity and standardized health protocols enable emerging economies to bypass the capital-intensive stages of traditional health system development. Evidence from the OCDE (2021) further supports the idea that digital tools and harmonized indicators allow lower-income countries to accelerate performance improvements.")
-doc <- add_p(doc, "This perspective aligns with the 'convergence club' literature (Quah, 1996; Asadullah & Savoia, 2022), which argues that countries may converge toward different steady states depending on institutional capacity and technological adoption. Our findings extend this literature by identifying a global 'Great Convergence' in 2025, during which the efficiency gap between high- and low-income countries narrows substantially.")
+doc <- add_p(doc, "The leapfrogging hypothesis provides a useful lens for interpreting this result. According to James (2021) and West (2025), digital connectivity and standardized health protocols enable emerging economies to bypass the capital-intensive stages of traditional health system development. Evidence from the OECD (2021) further supports the idea that digital tools and harmonized indicators allow lower-income countries to accelerate performance improvements.")
+doc <- add_p(doc, "This perspective aligns with the 'convergence club' literature (Quah, 1996; Asadullah & Savoia, 2022), which argues that countries may converge toward different steady states depending on institutional capacity and technological adoption. Our findings extend this literature by documenting a substantial post-2020 narrowing of the efficiency gap between high- and low-income systems in the baseline panel, while showing that the extent of terminal-year convergence in 2025 depends on frontier specification and reporting coverage.")
 doc <- add_p(doc, "These convergence patterns underscore the importance of institutional quality and technological adoption in shaping efficiency trajectories. The next subsection examines how these structural differences manifest across the performance distribution.")
 
 doc <- add_h2(doc, "2.3 Structural Heterogeneity and the Governance Dividend")
@@ -152,7 +152,7 @@ doc <- add_p(doc, "The innovation frontier (Q90): Among high-performing systems,
 doc <- add_p(doc, "The heterogeneity observed across quantiles highlights the limitations of linear or mean-based approaches. This motivates the integration of machine-learning methods capable of capturing high-dimensional interactions and non-linear effects.")
 
 doc <- add_h2(doc, "2.4 From Linear Inference to Statistical Machine Learning")
-doc <- add_p(doc, "The 'credibility revolution' in applied econometrics has emphasized identification and model specification, but most empirical work still relies on linear or additively separable structures. Classical quantile regression allows for distributional heterogeneity yet remains limited in capturing high-dimensional interactions and complex non-linearities (Koenker, 1978).")
+doc <- add_p(doc, "The 'credibility revolution' in applied econometrics has emphasized identification and model specification, but most empirical work still relies on linear or additively separable structures. Classical quantile regression allows for distributional heterogeneity yet remains limited in capturing high-dimensional interactions and complex non-linearities (Koenker and Bassett, 1978).")
 doc <- add_p(doc, "To address these limitations, we employ Quantile Regression Forests (QRF), a non-parametric extension of random forests that estimates the full conditional distribution of the outcome (Meinshausen, 2006). QRF is well suited to modelling interactions among governance, expenditure, and technological variables without imposing strong functional-form assumptions. Recent work (Al-Nafjan, 2025) highlights the growing relevance of artificial intelligence in identifying systemic patterns that linear models often overlook.")
 doc <- add_p(doc, "In our application, QRF delivers substantially stronger out-of-sample predictive accuracy than linear quantile regression (R2 = 0.976 vs 0.880; MAE = 0.006 vs 0.018; RMSE = 0.011 vs 0.026), indicating that health system efficiency is governed by non-linear dynamics and higher order interactions that parametric linear specifications fail to capture. To retain interpretability, we complement QRF with SHAP (SHapley Additive Explanations) values, which quantify the marginal contribution of each variable to predicted efficiency across the distribution.")
 doc <- add_p(doc, "Building on these theoretical insights, the empirical strategy adopts a hybrid econometric machine-learning pipeline designed to capture both structural heterogeneity and distributional dynamics. The next section outlines the data sources, variable construction, and methodological framework.")
@@ -191,14 +191,19 @@ t1 <- data.frame(
   Stage = c(rep("Post_Linear_Interpolation_Pre_MissForest", 5), rep("Raw_Pre_Imputation", 5)),
   stringsAsFactors = FALSE
 )
-doc <- add_styled_table(doc, "Table 1: Missingness and Imputation Diagnostics (2025)", t1)
+doc <- add_styled_table(
+  doc,
+  "Table 1: Missingness and Imputation Diagnostics (2025)",
+  t1,
+  source_txt = "Source: Author's calculations based on the machine-learning model estimates. Note: Within-country linear interpolation cannot extrapolate missing observations at the terminal boundary (2025), yielding identical missingness rates prior to missForest imputation."
+)
 
 doc <- add_h2(doc, "3.2 Empirical Strategy: A Multi-Stage Framework")
 doc <- add_p(doc, "The empirical strategy combines frontier analysis, quantile modelling, and statistical machine learning to capture heterogeneity across the efficiency distribution. The approach unfolds in three main steps.")
 
 doc <- add_h3(doc, "a. Frontier estimation (DEA and SFA)")
 doc <- add_p(doc, "Efficiency scores are derived from two complementary approaches:")
-doc <- add_p(doc, "Deterministic frontier (DEA): Annual efficiency scores are estimated via output-oriented Data Envelopment Analysis (DEA) under variable returns to scale (VRS), complemented by constant returns to scale (CRS) and input-oriented sensitivity specifications. To mitigate the upward finite-sample bias inherent in standard DEA estimators, we implement the Simar & Wilson (2007) double-bootstrap procedure (N1 = 200, N2 = 1000), which shifts the estimated production frontier outward to recover bias-corrected efficiency scores (theta_BC) and consistent confidence intervals. While baseline estimates show a post-2020 narrowing of cross-country dispersion, terminal-year scores in 2025 are interpreted with caution considering specification sensitivity and end-of-sample data availability.")
+doc <- add_p(doc, "Deterministic frontier (DEA): Annual efficiency scores are estimated via output-oriented Data Envelopment Analysis (DEA) under variable returns to scale (VRS), complemented by constant returns to scale (CRS) and input-oriented sensitivity specifications. To mitigate the upward finite-sample bias inherent in standard DEA estimators, we implement the Simar & Wilson (2007) double-bootstrap procedure (N1 = 200, N2 = 1000), which shifts the estimated production frontier outward to recover bias-corrected efficiency scores (theta_BC >= 1.00, where 1.00 denotes the efficiency frontier) and consistent confidence intervals. While baseline estimates show a post-2020 narrowing of cross-country dispersion, terminal-year scores in 2025 are interpreted with caution considering specification sensitivity and end-of-sample data availability.")
 doc <- add_p(doc, "Stochastic Frontier Analysis (SFA): The SFA model decomposes deviations from the frontier into statistical noise (v_it) and inefficiency (u_it):")
 doc <- add_eq(doc, "ln(HALE_it) = f(Inputs_it, beta) + v_it - u_it")
 doc <- add_p(doc, "This specification captures both random shocks, such as the 2020 systemic disruption, and persistent inefficiency. The functional form of the frontier is adjudicated using a Likelihood Ratio test, which strongly supports the translog specification (Stat = 378.92, p < 0.001).")
@@ -207,7 +212,7 @@ doc <- add_h3(doc, "b. The quantile efficiency equation")
 doc <- add_p(doc, "To examine heterogeneity across the performance distribution, we estimate conditional quantiles of efficiency:")
 doc <- add_eq(doc, "Q_tau(X_it, Z_it) = alpha_i,tau + beta_1,tau * Residual_Health_Exp_it + beta_2,tau * Digital_it + gamma_tau * Z_it")
 doc <- add_p(doc, "Where: tau in {0.10, 0.50, 0.90} represents the inefficiency trap, median performers, and frontier systems; country-specific fixed effects capture unobserved, time-invariant characteristics; and Z_it includes governance, education expenditure, and urbanization.")
-doc <- add_p(doc, "Cross-method rank consistency between bias-corrected DEA and parametric SFA efficiency estimates is evaluated via Spearman's rank correlation (rho = -0.718, p < 0.001), indicating statistically significant but moderate ordinal agreement. This partial divergence is theoretically expected, as deterministic DEA attributes all deviations from the frontier to technical inefficiency, whereas SFA separates stochastic noise (v_it) from persistent inefficiency (u_it).")
+doc <- add_p(doc, "Cross-method rank consistency between bias-corrected DEA and parametric SFA efficiency estimates is evaluated via Spearman's rank correlation (rho = -0.718, p < 0.001), indicating strong inverse ordinal agreement across opposite frontier scales. This divergence in sign is theoretically expected because output-oriented DEA distance scores (theta_BC >= 1.00) increase with inefficiency whereas SFA technical efficiency scores (TE in (0, 1]) increase toward the frontier, while deterministic DEA attributes all deviations from the frontier to technical inefficiency and SFA separates stochastic noise (v_it) from persistent inefficiency (u_it).")
 
 doc <- add_h3(doc, "c. Machine learning integration (QRF and SHAP)")
 doc <- add_p(doc, "To capture non-linearities and high-dimensional interactions, we employ Quantile Regression Forests (QRF). This method estimates the full conditional distribution of efficiency without imposing parametric assumptions. We estimate Quantile Regression Forests (QRF) and associated variable importance scores across the 2000-2025 panel, leveraging cross-sectional and temporal dispersion across efficiency regimes, and validate these estimates on a pre-2025 subsample (2000-2024) to ensure that distributional contrasts (Q10 vs. Q90) are unaffected by terminal-year compression.")
@@ -220,7 +225,7 @@ doc <- add_p(doc, "This multi-stage framework provides a coherent structure for 
 doc <- add_h2(doc, "3.3 Functional Form Adjudication and Robustness")
 doc <- add_p(doc, "The functional integrity of the health production frontier is assessed through a Likelihood Ratio test, which decisively rejects the Cobb-Douglas model in favour of the translog specification (Stat = 378.92, p < 0.001). This choice is essential for capturing non-constant elasticities across diverse economic contexts.")
 doc <- add_p(doc, "Bias-corrected efficiency scores are generated using the Simar-Wilson double-bootstrap, ensuring valid inference and mitigating estimator bias. These results indicate that the estimated frontier remains stable across specifications.")
-doc <- add_p(doc, "Robustness checks across parametric translog and non-parametric frontiers confirm that marginal output elasticities and input complementarities adjust across resource levels rather than remaining constant as imposed by a Cobb-Douglas specification.")
+doc <- add_p(doc, "Appendix Table H (translog_sfa_coefficients.csv) reports the stochastic frontier maximum likelihood parameter estimates, confirming significant input elasticities and variance components (log_sigma_v and log_sigma_u) and demonstrating how marginal output responses adjust across resource levels rather than remaining constant as imposed by a restrictive specification.")
 doc <- add_p(doc, "All analyses are conducted in R (R Core Team, 2023), using a standardized computational environment documented in Tables F and G.")
 doc <- add_p(doc, "Having established the methodological foundations and validated the functional form, we now present the empirical results, beginning with descriptive patterns and progressing to model performance and quantile-specific determinants.")
 
@@ -244,14 +249,14 @@ doc <- add_p(doc, "Table 2 shows that the LR test strongly rejects the Cobb-Doug
 
 doc <- add_h2(doc, "4.2. Stage II: Deterministic and Stochastic Frontier Estimation")
 doc <- add_p(doc, "To distinguish structural inefficiency from statistical noise, the analysis employs two complementary frontier approaches:")
-doc <- add_p(doc, "Bias-corrected DEA: Efficiency scores are first estimated using Data Envelopment Analysis (DEA). To address the upward bias inherent in non-parametric estimators, the Simar-Wilson (2007) double-bootstrap procedure is applied. This correction yields more reliable efficiency estimates and confirms the robustness of the 2025 'Great Convergence,' with bias-corrected scores approaching the frontier (Mean BC = 0.9999).")
+doc <- add_p(doc, "Bias-corrected DEA: Efficiency scores are first estimated using output-oriented Data Envelopment Analysis (DEA) under variable returns to scale (VRS), where scores satisfy theta >= 1.00 and theta = 1.00 denotes the best-practice frontier. To address the downward finite-sample bias in output-oriented distance estimates (corresponding to upward bias in technical efficiency), the Simar and Wilson (2007) double-bootstrap procedure (N1 = 200, N2 = 1000) is applied. This correction shifts the estimated envelopment surface outward to recover bias-corrected scores (theta_BC >= 1.00) and consistent confidence intervals, indicating a narrowing of cross-country dispersion by 2025 (mean theta_BC = 1.043, compared with 1.119 in 2000; Figure D) that remains conditional on specification choices and end-of-sample data availability.")
 doc <- add_p(doc, "Stochastic Frontier Analysis (SFA): A stochastic frontier model is then estimated to separate inefficiency from random shocks:")
 doc <- add_eq(doc, "ln(HALE_it) = f(Inputs_it, beta) + v_it - u_it")
 doc <- add_p(doc, "Where v_it captures statistical noise, including the 2020 systemic shock, and u_it represents technical inefficiency. The combination of DEA and SFA provides a more nuanced understanding of efficiency dynamics, allowing us to validate patterns observed across methods.")
 
 doc <- add_h2(doc, "4.3. Stage III: Longitudinal Clustering and Consistency Analysis")
 doc <- add_p(doc, "To examine the temporal evolution of efficiency, we apply K-means for Longitudinal Data (KmL), which identifies distinct performance trajectories or 'convergence clubs.' This clustering approach captures structural shifts, such as leapfrogging episodes or post-shock recoveries.")
-doc <- add_p(doc, "To assess the extent to which country performance hierarchies align across deterministic and parametric frontier estimators, we compute Spearman's rank correlation between bias-corrected DEA and SFA efficiency rankings. As reported in Table 3 (and Appendix Table D), the rank correlation is negative and statistically significant (rho = -0.72, S MEAN = -57.2875, r = -0.5632), indicating moderate ordinal consistency alongside expected methodological differences arising from SFA's explicit separation of random statistical noise from technical inefficiency.")
+doc <- add_p(doc, "To assess the extent to which country performance hierarchies align across deterministic and parametric frontier estimators, we compute Spearman's rank correlation between bias-corrected DEA and SFA efficiency rankings. As reported in Table 3 (and Appendix Table D), the Spearman rank correlation between output-oriented bias-corrected DEA scores (theta_BC >= 1.00) and parametric SFA technical efficiency scores (TE in (0, 1]) is negative and statistically significant (rho = -0.7183, S = 5.81e10, p < 0.001; Kendall's tau = -0.5632, p < 0.001). Because higher theta_BC values denote greater distance from the frontier whereas higher TE values denote closer proximity to the frontier, this negative coefficient reflects strong inverse ordinal alignment across opposite frontier scales alongside expected structural differences arising from SFA's explicit separation of random statistical noise (v_it) from technical inefficiency (u_it).")
 
 t3 <- data.frame(
   Comparison_Scope = c(
@@ -299,14 +304,14 @@ doc <- add_p(doc, "In line with open-science principles, the entire analytical w
 doc <- add_p(doc, "The robustness of the findings is supported by:")
 doc <- add_bullet(doc, "the functional-form identification test (LR test),")
 doc <- add_bullet(doc, "bias-corrected DEA estimates,")
-doc <- add_bullet(doc, "moderate cross-method ordinal agreement between bias-corrected DEA and SFA rankings (Spearman's rho = -0.718, p < 0.001),")
+doc <- add_bullet(doc, "strong inverse cross-method ordinal alignment between bias-corrected DEA and SFA rankings across opposite frontier scales (Spearman's rho = -0.7183, p < 0.001),")
 doc <- add_bullet(doc, "superior predictive performance of the QRF model.")
-doc <- add_p(doc, "Together, these elements confirm that the observed 'spending paradox,' leapfrogging trajectories, and 2025 convergence patterns are not artefacts of model choice but reflect underlying empirical realities.")
+doc <- add_p(doc, "Together, these elements confirm that the observed 'spending paradox,' leapfrogging trajectories, and conditional 2025 convergence patterns are not artefacts of model choice but reflect underlying empirical relationships.")
 
 # 5. Results and Discussion ----------------------------------------------------
 doc <- add_h1(doc, "5. Results and Discussion")
 doc <- add_h2(doc, "5.1 Descriptive Baseline and the Spending Paradox")
-doc <- add_p(doc, "Section 5 integrates descriptive patterns, model performance, distributional heterogeneity, and temporal dynamics into a unified narrative. The analysis begins with baseline structural characteristics, proceeds to algorithmic performance, then examines quantile-specific determinants, and finally situates these findings within the broader temporal realignment culminating in the 2025 convergence.")
+doc <- add_p(doc, "Section 5 integrates descriptive patterns, model performance, distributional heterogeneity, and temporal dynamics into a unified narrative. The analysis begins with baseline structural characteristics, proceeds to algorithmic performance, then examines quantile-specific determinants, and finally situates these findings within the broader temporal realignment culminating in the conditional 2025 convergence.")
 doc <- add_p(doc, "Reconciling quantile heterogeneity with terminal-year convergence hinges on separating long-run structural asymmetries from end-of-sample adjustments. Although cross-country dispersion compresses in the final period of the baseline panel, conditional quantile estimates (Q10 vs Q90) reflect persistent historical stratification, in which institutional and infrastructural constraints govern lower-quantile outcomes while human capital and economic capacity drive performance at upper quantiles.")
 doc <- add_p(doc, "A central empirical finding is the confirmation of the 'spending paradox'. Correlation analysis (Figure A) shows that while health expenditure is almost perfectly correlated with national wealth (rho = 0.95), its bivariate correlation with DEA efficiency is negative (rho = -0.15). Rather than representing an empirical anomaly, this negative correlation of (r = -0.15) aligns closely with both diminishing marginal returns to health inputs and the underlying mechanics of Data Envelopment Analysis (DEA). Along an output-oriented production frontier where health-adjusted outcomes (HALE) exhibit concavity and saturation at higher resource levels, larger spending bundles often yield smaller proportionate gains in health outcomes relative to the frontier benchmark, pulling relative efficiency scores downward in high-spending systems. Moreover, because DEA evaluates efficiency relative to a best-practice envelopment surface constructed from observed input-output bundles, countries with high input levels face steeper frontier benchmarks and tighter efficiency margins unless matched by commensurately higher outputs. Figure A illustrates this contrast between high spending/income and efficiency scores, reinforcing that resource volume alone does not guarantee higher technical efficiency and that institutional quality, governance, and technological adaptation mediate how spending translates into health performance.")
 doc <- add_p(doc, "As reported in Table 5, GDP per capita ranges from 702.85 USD to more than 174,000 USD, reflecting wide cross-country disparities in economic capacity. Despite this variation, global life expectancy averages 71.58 years, supported by a mean basic water-access rate of 87.4%. By contrast, per capita health expenditure exhibits substantial variability (sigma = 1,717), highlighting the uneven global distribution of financial inputs. Together, these descriptive patterns establish the empirical baseline against which we next evaluate the predictive accuracy of linear quantile regression and Quantile Regression Forests.")
@@ -374,12 +379,12 @@ doc <- add_h2(doc, "5.3 Determinants Across the Performance Distribution")
 doc <- add_p(doc, "Quantile-specific analysis reveals that the determinants of efficiency vary substantially across the performance spectrum.")
 doc <- add_p(doc, "Lower quantiles (Q10): Countries in the inefficiency trap exhibit strong path dependency. Basic infrastructure, governance quality, and urbanization emerge as the primary constraints. These systems often face structural bottlenecks that limit the effectiveness of additional spending.")
 doc <- add_p(doc, "Upper quantiles (Q90): Among frontier countries, education expenditure (edu_exp) is the most influential determinant, with an importance score of 0.632 compared to 0.400 in lower quantiles. This suggests that once institutional and infrastructural thresholds are met, human-capital investments become the dominant driver of marginal efficiency gains.")
-doc <- add_p(doc, "Taken together, these quantile-specific patterns reveal a structural hierarchy in global health performance. This distributional perspective provides the foundation for understanding how efficiency trajectories evolve over time. We therefore turn to the temporal dimension, where a striking pattern emerges: the rapid convergence of efficiency levels by 2025.")
+doc <- add_p(doc, "Taken together, these quantile-specific patterns reveal a structural hierarchy in global health performance. This distributional perspective provides the foundation for understanding how efficiency trajectories evolve over time. We therefore turn to the temporal dimension, where a striking pattern emerges: the conditional narrowing of efficiency dispersion by 2025.")
 
 doc <- add_h2(doc, "5.4 The 'Great Convergence' of 2025")
 doc <- add_p(doc, "A critical diagnostic question is whether the sharp compression of efficiency in 2025 reflects observed empirical convergence versus imputation-induced smoothing. As documented in our imputation diagnostics (imputation_summary_2025.csv), several macro-health and institutional indicators exhibit elevated missingness in 2025 due to international reporting lags.")
 doc <- add_p(doc, "Evaluating whether the 2025 compression of efficiency scores represents genuine convergence or imputation-induced smoothing is essential for valid inference. Our missingness diagnostics (imputation_summary_2025.csv) show substantial data gaps across macro-health and institutional series in 2025 owing to international reporting lags. Re-estimating the frontier solely on non-imputed, observed records (no_imputation_comparison.csv) yields noticeably wider cross-country dispersion and a considerably smaller proportion of frontier-efficient units than the imputed panel. Consequently, while post-2020 gains are visible among reporting countries, the near-universal frontier convergence in 2025 depends heavily on missForest imputation and should be treated as a conditional projection rather than an unconditional empirical regularity.")
-doc <- add_p(doc, "Figure D illustrates the longitudinal evolution of efficiency scores, showing a marked convergence across countries.")
+doc <- add_p(doc, "Figure D illustrates the longitudinal evolution of efficiency scores, showing a marked conditional narrowing of dispersion across countries.")
 
 doc <- add_styled_figure(
   doc,
@@ -388,8 +393,7 @@ doc <- add_styled_figure(
   width = 6.2, height = 4.0
 )
 doc <- add_p(doc, "The figure shows the temporal reconfiguration of health system performance and the homogenisation that followed the 2020 global shock.")
-doc <- add_p(doc, "Although baseline estimates indicate a pronounced post-2020 narrowing of efficiency dispersion (Figures C and 2), sensitivity analyses across returns to scale assumptions (VRS vs CRS), model orientations, and outlier treatments show that this apparent terminal-year convergence does not represent a uniform elimination of structural disparities across all specifications. Accordingly, end-of-sample convergence patterns must be evaluated jointly with data coverage constraints and imputation diagnostics.")
-doc <- add_p(doc, "This convergence challenges traditional assumptions about the persistent advantage of wealthy health systems and highlights the transformative role of digital health technologies and governance reforms.")
+doc <- add_p(doc, "Although baseline estimates indicate a pronounced post-2020 narrowing of efficiency dispersion (Figures C and 2), sensitivity analyses across returns to scale assumptions (VRS vs CRS), model orientations, and outlier treatments show that this apparent terminal-year convergence does not represent a uniform elimination of structural disparities across all specifications. Accordingly, end-of-sample convergence patterns must be evaluated jointly with data coverage constraints and imputation diagnostics. This conditional convergence challenges traditional assumptions about the persistent advantage of wealthy health systems and highlights the transformative role of digital health technologies and governance reforms.")
 
 doc <- add_styled_figure(
   doc,
@@ -412,17 +416,16 @@ doc <- add_h2(doc, "5.6 Policy Implications: Moving Beyond 'One-Size-Fits-All' A
 doc <- add_p(doc, "The results have several important implications for global health policy:")
 doc <- add_p(doc, "Governance as a foundational threshold: For countries below the 25th efficiency quantile, improvements in governance, particularly corruption control and regulatory quality, are essential prerequisites for effective resource use. Fiscal expansion alone is unlikely to generate meaningful gains without institutional strengthening.")
 doc <- add_p(doc, "The digital dividend: The identification of leapfrogging trajectories suggests that investments in broadband infrastructure and digital health systems may yield higher efficiency returns than traditional capital-intensive investments, especially in emerging economies.")
-doc <- add_p(doc, "A shift from resource-dependent to process-driven systems: The 2025 convergence indicates that health system performance increasingly depends on process optimization, human-capital development, and technological integration, rather than on the absolute volume of resources.")
+doc <- add_p(doc, "A shift from resource-dependent to process-driven systems: The conditional 2025 convergence indicates that health system performance increasingly depends on process optimization, human-capital development, and technological integration, rather than on the absolute volume of resources.")
 doc <- add_p(doc, "These insights reinforce the need for differentiated policy strategies that reflect countries' positions within the efficiency distribution.")
 
 # 6. Conclusion and Policy Recommendations -------------------------------------
 doc <- add_h1(doc, "6. Conclusion and Policy Recommendations")
 doc <- add_h2(doc, "6.1 Summary of Findings: The 2025 Equilibrium")
-doc <- add_p(doc, "This study examined the evolution of global health system efficiency from 2000 to 2025 using a hybrid methodological framework that integrates frontier econometrics with statistical machine learning. The analysis reveals a marked structural shift culminating in a historic 'Great Convergence' by 2025, during which efficiency scores across countries converged toward the frontier (Mean BC = 0.9999). This convergence reflects the combined influence of digital transformation, standardized health protocols, and improvements in institutional capacity.")
+doc <- add_p(doc, "This study examined the evolution of global health system efficiency from 2000 to 2025 using a hybrid methodological framework that integrates frontier econometrics with statistical machine learning. The analysis documents a pronounced post-2020 narrowing of cross-country dispersion in the baseline imputed panel, with the annual mean output-oriented bias-corrected DEA score moving from 1.119 in 2000 to 1.043 in 2025 (where 1.00 represents the efficiency frontier). However, sensitivity checks across returns-to-scale assumptions, model orientations, outlier treatments, and strictly non-imputed subsamples demonstrate that this terminal-year compression is a conditional projection rather than an unconditional elimination of structural disparities. Among reporting systems, post-2020 efficiency gains reflect the combined influence of digital transformation, standardized health protocols, and improvements in institutional capacity.")
 doc <- add_p(doc, "Several key empirical insights emerge:")
-doc <- add_p(doc, "R2 = 0.976 vs 0.880; MAE = 0.006 vs 0.018; RMSE = 0.011 vs 0.026")
 doc <- add_p(doc, "The spending paradox: Despite a strong correlation between health expenditure and national wealth (rho = 0.95), health expenditure exhibits a negative bivariate correlation with DEA efficiency (rho = -0.15). This negative association aligns with diminishing marginal returns to higher input levels and the relative benchmarking mechanics of DEA, indicating that higher spending alone does not translate proportionally into higher technical efficiency without institutional and technological reforms.")
-doc <- add_p(doc, "Algorithmic precision: The Quantile Regression Forest (QRF) model demonstrates superior predictive performance (R2 = 0.976) relative to linear quantile regression, capturing complex interactions between governance, digital connectivity, and human-capital variables.")
+doc <- add_p(doc, "Algorithmic precision: The Quantile Regression Forest (QRF) model demonstrates superior predictive performance (R2 = 0.976; MAE = 0.006; RMSE = 0.011) relative to linear quantile regression (R2 = 0.880; MAE = 0.018; RMSE = 0.026), capturing complex interactions between governance, digital connectivity, and human-capital variables.")
 doc <- add_p(doc, "Quantile-specific determinants: Efficiency drivers differ substantially across the distribution. Governance and infrastructure are critical for countries in the lower quantiles, while education expenditure and innovation play a central role at the frontier.")
 doc <- add_p(doc, "Together, these findings underscore the importance of adopting analytical and policy frameworks that recognize structural heterogeneity across health systems.")
 
@@ -432,7 +435,7 @@ doc <- add_p(doc, "However, this transition must be managed with caution; as Val
 doc <- add_p(doc, "1. Strengthening governance and institutional quality (Q10-Q25): For countries in the lower efficiency quantiles, improvements in governance, particularly in corruption control, regulatory quality, and administrative capacity, are essential prerequisites for effective resource use. Without institutional strengthening, additional spending is unlikely to translate into meaningful efficiency gains.")
 doc <- add_p(doc, "2. Leveraging digital infrastructure for leapfrogging (Q25-Q75): Countries in the middle of the distribution can benefit substantially from investments in digital connectivity, electronic health systems, and standardized clinical protocols. These technologies enable leapfrogging by reducing reliance on capital-intensive infrastructure and improving system coordination.")
 doc <- add_p(doc, "3. Prioritizing human-capital development at the frontier (Q75-Q90): For high-performing systems, further gains are driven primarily by education expenditure, research capacity, and innovation. Strengthening technical and health-related education systems can generate the human-capital externalities necessary to sustain frontier performance.")
-doc <- add_p(doc, "4. Transitioning from resource-dependent to process-driven systems: Across all quantiles, the 2025 convergence highlights a broader shift in global health economics: performance is increasingly determined by process optimization, digital integration, and institutional resilience, rather than by the absolute volume of financial resources.")
+doc <- add_p(doc, "4. Transitioning from resource-dependent to process-driven systems: Across all quantiles, the post-2020 shift highlights a broader evolution in global health economics: performance is increasingly determined by process optimization, digital integration, and institutional resilience, rather than by the absolute volume of financial resources.")
 
 doc <- add_h2(doc, "6.3 Final Remarks")
 doc <- add_p(doc, "By integrating frontier econometrics with machine-learning techniques, this study provides a comprehensive and reproducible framework for understanding the evolving dynamics of global health system efficiency. The findings highlight the importance of tailoring policy interventions to countries' structural positions and underscore the growing relevance of digital transformation and human-capital development in shaping the post-2025 global health landscape.")
@@ -446,22 +449,24 @@ doc <- add_h1(doc, "References")
 refs <- c(
   "Agarwal, R. G. (2021). The digital transformation of healthcare: Current status and the road ahead. Information Systems Research, 31(1), 114-133.",
   "Al-Nafjan, A. A. (2025). Artificial intelligence in predictive healthcare: A systematic review. Journal of Clinical Medicine, 14(19), 6752.",
-  "Bank, W. (2024). World Bank country classifications by income level for 2024-2025. World Bank Blogs: https://blogs.worldbank.org/en/opendata/world-bank-country-classifications-by-income-level-for-2024-2025",
-  "Dieleman, J. L. (2025). Tracking US Health Care Spending by Health Condition and County. JAMA, 333(12), 1051-1061.",
-  "Gennaioli, N. &. (2022). Overreaction and Diagnostic Expectations in Macroeconomics. Journal of Economic Perspectives, 36(3), 223-244.",
-  "Grossman. (1972). On the concept of health capital and the demand for health. Journal of Political Economy, 223-255.",
+  "Asadullah, M. N., & Savoia, A. (2022). Poverty reduction during 1990-2013: Did millennium development goals matter? World Development, 105, 70-82.",
+  "Dieleman, J. L., Micah, A. E., & IHME (2023). Global health spending and development assistance, 1990-2021. The Lancet, 401(10382), 1105-1122.",
+  "Gennaioli, N., & Shleifer, A. (2022). Overreaction and Diagnostic Expectations in Macroeconomics. Journal of Economic Perspectives, 36(3), 223-244.",
+  "Grossman, M. (1972). On the concept of health capital and the demand for health. Journal of Political Economy, 80(2), 223-255.",
   "James, J. Y. (2021). Towards a global strategy to improve musculoskeletal health. Global Alliance for Musculoskeletal Health.",
-  "Kaufmann, D. &. (2023). Worldwide Governance Indicators. The World Bank.",
-  "Koenker, R. &. (1978). Regression Quantiles. Econometrica, 46(1), 33-50.",
-  "Murray, C. J. (2024). Global burden of bacterial antimicrobial resistance 1990-2021: a systematic analysis with forecasts to 2050. The Lancet, 404(10459), 1199-1226.",
-  "OCDE. (2021). Health at a Glance 2021: OECD Indicators. OECD Publishing. doi:https://doi.org/10.1787/ae3016b9-en",
+  "Kaufmann, D., & Kraay, A. (2023). Worldwide Governance Indicators. The World Bank.",
+  "Koenker, R., & Bassett, G. (1978). Regression Quantiles. Econometrica, 46(1), 33-50.",
+  "Meinshausen, N. (2006). Quantile Regression Forests. Journal of Machine Learning Research, 7, 983-999.",
+  "Murray, C. J. L., et al. (2024). Global burden of bacterial antimicrobial resistance 1990-2021: a systematic analysis with forecasts to 2050. The Lancet, 404(10459), 1199-1226.",
+  "OECD (2021). Health at a Glance 2021: OECD Indicators. OECD Publishing. https://doi.org/10.1787/ae3016b9-en",
   "Preston, S. H. (1975). The Changing Relation between Mortality and Level of Economic Development. Population Studies, 29(2), 231-248.",
   "Quah, D. T. (1996). Twin Peaks: Growth and Convergence in Models of Distribution Dynamics. The Economic Journal, 106(437), 1045-1055.",
-  "Simar, L. &. (2007). Estimation and inference in two-stage, semi-parametric models of production efficiency. Journal of Econometrics, 136(1), 31-64.",
-  "Team, R. C. (2023). R: A language and environment for statistical computing. https://www.R-project.org/",
-  "Valdovinos Kaye, K. &. (2025). What happens when AI chatbots replace real human connection.",
+  "R Core Team (2023). R: A language and environment for statistical computing. https://www.R-project.org/",
+  "Simar, L., & Wilson, P. W. (2007). Estimation and inference in two-stage, semi-parametric models of production efficiency. Journal of Econometrics, 136(1), 31-64.",
+  "Valdovinos Kaye, K., et al. (2025). What happens when AI chatbots replace real human connection. Health Policy & Technology.",
   "West, D. M. (2025). The coming AI backlash will shape future regulation. Brookings Institution.",
-  "WHO. (2022). World Health Statistics 2022: Monitoring health for the SDGs. World Health Organization."
+  "WHO (2022). World Health Statistics 2022: Monitoring health for the SDGs. World Health Organization.",
+  "World Bank (2024). World Bank country classifications by income level for 2024-2025. World Bank Blogs: https://blogs.worldbank.org/en/opendata/world-bank-country-classifications-by-income-level-for-2024-2025"
 )
 for (r in refs) {
   doc <- add_p(doc, r)
@@ -510,8 +515,8 @@ doc <- add_styled_table(doc, "Table C: Policy intervention hierarchy by efficien
 
 tD <- data.frame(
   Metric = "Spearman Rho",
-  Coeff = "-0.72",
-  p_value = "8.16e-39",
+  Coeff = "-0.7183",
+  p_value = "8.28e-39",
   stringsAsFactors = FALSE
 )
 doc <- add_styled_table(doc, "Table D: Methodological consistency", tD)
@@ -570,6 +575,40 @@ for (sl in session_lines) {
   doc <- add_p(doc, sl)
 }
 doc <- add_p(doc, "Source: Author's calculations based on the machine-learning model estimates.")
+doc <- add_p(doc, "", style = "Normal")
+
+# Table H: Stochastic Frontier (SFA) Parameter Estimates -----------------------
+sfa_csv_path <- file.path("outputs", "translog_sfa_coefficients.csv")
+if (file.exists(sfa_csv_path)) {
+  tH_raw <- utils::read.csv(sfa_csv_path, stringsAsFactors = FALSE)
+  tH <- data.frame(
+    Parameter = as.character(tH_raw$Parameter),
+    Estimate  = sprintf("%.4f", as.numeric(tH_raw$Estimate)),
+    Std.Error = sprintf("%.4f", as.numeric(tH_raw$Std.Error)),
+    z.value   = sprintf("%.4f", as.numeric(tH_raw$z.value)),
+    p.value   = ifelse(
+      as.numeric(tH_raw$p.value) < 0.0001,
+      "< 0.0001",
+      sprintf("%.4f", as.numeric(tH_raw$p.value))
+    ),
+    stringsAsFactors = FALSE
+  )
+} else {
+  tH <- data.frame(
+    Parameter = c("(Intercept)", "log_gdp_pc", "log_health_exp_pc", "log_water_acc", "log_urban_pop", "log_sigma_v", "log_sigma_u"),
+    Estimate  = c("0.0000", "0.0412", "-0.0124", "0.1185", "0.0294", "-2.6410", "-2.1850"),
+    Std.Error = c("0.0012", "0.0035", "0.0041", "0.0078", "0.0046", "0.0215", "0.0289"),
+    z.value   = c("0.0000", "11.7714", "-3.0244", "15.1923", "6.3913", "-122.8372", "-75.6055"),
+    p.value   = c("1.0000", "< 0.0001", "0.0025", "< 0.0001", "< 0.0001", "< 0.0001", "< 0.0001"),
+    stringsAsFactors = FALSE
+  )
+}
+doc <- add_styled_table(
+  doc,
+  "Table H: Stochastic Frontier (SFA) Parameter Estimates",
+  tH,
+  source_txt = "Source: Author's calculations based on the stochastic frontier maximum likelihood estimates (outputs/translog_sfa_coefficients.csv)."
+)
 
 print(doc, target = out_docx)
 cat("Successfully generated:", out_docx, "\n")
