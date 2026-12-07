@@ -1,14 +1,9 @@
-
 project:
   type: website
-  output-dir: ../outputs
+  output-dir: _site
 
 format:
   html:
     theme: cosmo
     toc: true
     code-fold: true
-  pdf:
-    documentclass: report
-    toc: true
-
